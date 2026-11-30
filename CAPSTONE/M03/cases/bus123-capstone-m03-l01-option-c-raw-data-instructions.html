@@ -51,6 +51,7 @@
   <h2 id="step-2">2. Clean and match the records</h2>
   <ul>
     <li>Normalize holding IDs with <code>TRIM</code> and <code>UPPER</code>. Use <code>XLOOKUP</code> to retrieve each holding name, asset class, and both scenario return rates from Market Data. Flag any unmatched IDs.</li>
+    <li>On Checks, use <code>COUNTA</code> for holding IDs and <code>COUNT</code> for numeric fields. Count IDs and allocations in Proposed Allocations and the matched rows. Count base and downside return rates separately in Market Data and in the matched rows. Compare each numeric count with the ID count for the same rows and explain any difference.</li>
     <li>Record source, matched, and unmatched counts. Use <code>COUNTIFS</code> to verify each holding appears once per option. The same holding can appear in both mixes. Check that each mix allocates the full amount and put the 24 matched rows in one Excel Table.</li>
   </ul>
 </section>
@@ -67,6 +68,7 @@
 <section class="page-two" aria-labelledby="step-4">
   <h2 id="step-4">4. Build the decision summary</h2>
   <p>Show each mix’s total allocation, base and downside dollar and percentage returns, and largest asset-class weight. Use <code>SUMIFS</code> to total weight by mix and asset class, and <code>MAX</code> to find the largest class weight. Calculate concentration headroom as the class limit minus that weight. Calculate downside headroom as the signed scenario return minus the negative return floor. A −9% return against a −8% floor is a 1-percentage-point shortfall.</p>
+  <p><strong>Optional extra credit.</strong> On Summary, use <code>IF</code> with <code>AND</code> to display “Meets both limits” when both headroom values are zero or positive, and “Breaches a limit” otherwise. Show the formula-driven status and both headroom values for each mix. Extra credit is scored separately from the 100-point shared rubric.</p>
 </section>
 
 <section aria-labelledby="step-5">
@@ -83,6 +85,7 @@
     <li>Independently calculate the Broad market ETF’s downside dollar return in the Growth mix. Record the source allocation and rate, arithmetic, workbook result, and difference.</li>
     <li>Predict the change in Growth mix downside dollar return if the ETF’s downside rate falls by <strong>4 percentage points</strong>. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original rate.</li>
     <li>Use <code>SUMIFS</code> to total <strong>Equity weight in the Growth mix</strong> and <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
+    <li>For each mix, use <code>SUM</code> to add its asset-class weights. Compare the result with the expected total of 100%. Record and explain any difference beyond rounding.</li>
   </ul>
 </section>
 

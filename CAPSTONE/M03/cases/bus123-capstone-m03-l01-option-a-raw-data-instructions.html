@@ -52,6 +52,7 @@
   <ul>
     <li>Use <code>COUNTIFS</code> to flag repeated order-line IDs. Keep one copy of each ID in the analysis and record which repeats you excluded. The export covers both orders, so the same SKU can legitimately appear once per order.</li>
     <li>Remove extra spaces from order labels and SKUs. Normalize SKU case and convert quantities stored as text into numbers. <code>TRIM</code>, <code>UPPER</code>, and <code>VALUE</code> can help.</li>
+    <li>On Checks, use <code>COUNTA</code> for order-line IDs and <code>COUNT</code> for numeric quantities. Record both counts for the raw export and the kept, cleaned rows. Explain differences caused by text quantities and duplicate exclusions.</li>
     <li>Use <code>XLOOKUP</code> with the cleaned SKU to bring in the product, category, expected customer demand, unit price, and unit cost from Product Catalog. Flag unmatched SKUs before modeling them.</li>
     <li>Reconcile raw rows, kept rows, extra copies excluded, and unmatched IDs. Put one cleaned row per order-line ID in an Excel Table. Use that table, with your calculated columns, as the source for both PivotTables.</li>
   </ul>
@@ -61,7 +62,7 @@
   <h2 id="model">3. Model normal and downside demand</h2>
   <p class="example"><strong>Practice example.</strong> If you order 100 units and customers want 120, projected units sold are 100 and unmet demand is 20. With demand at 80%, customers want 96, projected units sold are 96, and 4 units remain. This example uses separate numbers from the case.</p>
   <ul>
-    <li>Start with zero inventory. Use the expected customer demand from the catalog for the normal scenario. For the downside, multiply demand by the assumption and round down to a whole unit for each product. Use <code>MIN</code> to cap projected units sold at available stock.</li>
+    <li>Start with zero inventory. Use the expected customer demand from the catalog for the normal scenario. For each product, multiply demand by the downside assumption and use <code>ROUNDDOWN</code> with zero decimal places. Then use <code>MIN</code> to cap projected units sold at available stock.</li>
     <li>For each order line, calculate cash committed on the full order. For each scenario, calculate projected units sold, sales revenue, cost of goods sold, gross profit, ending inventory at cost, and unmet demand. Use cost for units sold in cost of goods sold. Use <code>MAX</code> to keep unmet demand at or above zero.</li>
     <li>Use the same selling prices and unit costs in both scenarios. Assume no salvage revenue or write-off during the eight-week period.</li>
   </ul>
@@ -85,8 +86,9 @@
   <h2 id="checks">6. Verify the work</h2>
   <ul>
     <li>Independently calculate cash committed for the <strong>lean-order Canvas tote</strong> using its order quantity from the export and unit cost from the catalog. Show the source values, arithmetic, model result, and difference.</li>
-    <li>Predict what happens to normal-demand projected sales for the lean-order Canvas tote if expected demand rises by 10 units. In your working copy, change that catalog input, recalculate, record the original value, test value, prediction, and observed result, then restore the original input.</li>
+    <li>Predict how many Canvas totes the lean order would sell if normal demand fell to <strong>140 units</strong>. Temporarily set the catalog demand to 140 in your working copy. Record the original demand and projected units sold, the test demand, your prediction, and the observed result. Restore the original demand.</li>
     <li>Use <code>SUMIFS</code> to calculate cash committed for <strong>Accessories in the lean order</strong> and <code>COUNTIFS</code> to count the contributing rows. Compare the sum with the matching cell in PivotTable 1 and record the difference.</li>
+    <li>For each order, use <code>SUM</code> to add the category cash commitments shown in PivotTable 1. Compare that result with the order's cash commitment calculated directly from the model on Summary. Record and explain any difference.</li>
   </ul>
 </section>
 

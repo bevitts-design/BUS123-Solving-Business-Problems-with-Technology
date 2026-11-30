@@ -51,6 +51,7 @@
   <h2 id="step-2">2. Clean and match the records</h2>
   <ul>
     <li>Normalize month IDs with <code>TRIM</code> and <code>UPPER</code> to match M01 through M12. Convert text cash amounts to numbers, keeping each cleaned ID aligned with its source amount.</li>
+    <li>On Checks, use <code>COUNTA</code> for month IDs and <code>COUNT</code> for numeric cash amounts. Record both counts in Cash Export and in the cleaned monthly records before using them in both financing options. Explain any difference.</li>
     <li>Use <code>XLOOKUP</code> to match operating cash to each month under both financing options. Flag missing or repeated IDs and record source, matched, and unmatched counts.</li>
     <li>Build an Excel Table with 24 rows, one for each option and month, and a quarter field for the PivotTables. Track the immediate post-purchase balance separately.</li>
   </ul>
@@ -62,13 +63,14 @@
     <li>Calculate cash immediately after purchase as opening cash plus borrowing less the MRI price. Use <code>PMT</code> with APR divided by 12 and the term in months. Show the payment as a positive outflow. The pay-cash option has zero proceeds and zero payments.</li>
     <li>For each option, subtract the monthly payment from operating cash and add that net amount to the previous cash balance. Build separate paths for base and downside. Use the stated downside reduction each month. Exclude depreciation, taxes on the financing choice, fees, and other borrowing.</li>
     <li><strong>Practice example.</strong> If a hospital starts the month with $55,000, generates $6,000 in operating cash, and pays $2,000 toward a loan, it ends with $59,000. That balance starts the following month.</li>
-    <li>Use <code>IF</code> to flag any month-end balance below the cash floor for each scenario. Check the immediate post-purchase balance separately.</li>
+    <li>For each scenario, use <code>IF</code> to flag each month-end with 1 if its balance is below the cash floor and 0 otherwise. Check the immediate post-purchase balance separately.</li>
   </ul>
 </section>
 
 <section class="page-two" aria-labelledby="step-4">
   <h2 id="step-4">4. Build the decision summary</h2>
-  <p>For each option, show cash after purchase, monthly payment, and total contractual interest (total payments less principal). For both scenarios, show year-end cash, minimum cash including the purchase-day balance, and the number of month-ends below the floor. Calculate downside headroom as minimum downside cash minus the floor. Identify when any shortfall occurs.</p>
+  <p>For each option, show cash after purchase, monthly payment, and total contractual interest (total payments less principal). For both scenarios, show year-end cash and the number of month-ends below the floor. Use <code>MIN</code> across all 13 cash balances, from purchase day through Month 12, to find the lowest balance for each option and scenario. Calculate downside headroom as minimum downside cash minus the floor. Identify when any shortfall occurs.</p>
+  <p>Use <code>AVERAGE</code> on the 12 monthly net cash flows after debt payments for each option and scenario. Use the average and minimum balance for one option to explain how positive average monthly cash flow can coexist with a cash-floor breach.</p>
 </section>
 
 <section aria-labelledby="step-5">
@@ -85,6 +87,7 @@
     <li>Independently calculate cash immediately after purchase under the partial loan. Record the source values, arithmetic, workbook result, and difference.</li>
     <li>Predict the effect on Month 12 downside cash under the partial loan if the monthly reduction rises by $500. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original assumption.</li>
     <li>Use <code>SUMIFS</code> to total base operating cash after debt for <strong>Q1 under Pay cash</strong>. Use <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
+    <li>For each option and scenario, use <code>SUM</code> to add the 12 month-end flags. Reconcile that total with a <code>COUNTIFS</code> count of the month-end balances below the floor for the same option and scenario. Record and explain any difference.</li>
   </ul>
 </section>
 

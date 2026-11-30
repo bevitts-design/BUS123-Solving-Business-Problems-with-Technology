@@ -9,7 +9,7 @@ main{padding:1.5rem 0 2.5rem}h1,h2{line-height:1.15;font-family:Georgia,serif}h1
 table{width:100%;border-collapse:collapse;background:white}th,td{border:1px solid var(--line);padding:.5rem;text-align:left;vertical-align:top}thead{background:var(--blue);color:white}tbody tr:nth-child(even){background:var(--wash)}.numeric{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{overflow-x:auto}.question{font-weight:700;font-size:1.1rem}.download{margin-top:.9rem}
 @media(max-width:30rem){th,td{padding:.35rem;overflow-wrap:anywhere}}
 @page{size:letter;margin:.55in}
-@media print{body,header,thead{background:white;color:black;font-size:9.75pt;line-height:1.24}header{padding:0 0 .5rem;border-bottom-width:2px}.wrap{width:100%}main{padding:.8rem 0 0}h1{font-size:24pt}h2{font-size:15pt;break-after:avoid}section+section{margin-top:.85rem}p{margin:.3rem 0}th,td{padding:.17rem .35rem}tr{break-inside:avoid}.download{display:none}.records{break-before:page}}
+@media print{body,header,thead{background:white;color:black;font-size:9.75pt;line-height:1.24}header{padding:0 0 .5rem;border-bottom-width:2px}.wrap{width:100%}main{padding:.8rem 0 0}h1{font-size:24pt}h2{font-size:15pt;break-after:avoid}section+section{margin-top:.85rem}p{margin:.3rem 0}th,td{padding:.17rem .35rem}tr{break-inside:avoid}.download{display:none}.output-requirements{break-before:page}}
 </style></head>
 <body><header><div class="wrap">
 <p>BUS123 Capstone · Retail</p><h1>Tidal Goods Co.</h1>
@@ -20,50 +20,24 @@ table{width:100%;border-collapse:collapse;background:white}th,td{border:1px soli
 <section><h2>Business context</h2><p>Tidal Goods runs a coastal retail shop. The owner wants to capture seasonal sales without committing more cash than the store can spare. The two options cover the same 12 products, with different order quantities and the same unit costs.</p>
 <p><strong>Options.</strong> Lean order and Bulk order. <strong>AI use is prohibited for every part of this project.</strong></p></section>
 <section><h2>Case data and assumptions</h2>
-<p>The 24 records are included in the workbook’s <strong>Inputs</strong> tab. The same records are linked to the <strong>CaseAnalysis</strong> table on the Analysis tab. Preserve the given option and row order.</p>
+<p>The starter contains the original records and a partially prepared <strong>Inputs</strong> tab. Complete Inputs before working in the linked <strong>CaseAnalysis</strong> table. Preserve the original source and keep the 24 model rows in the supplied option and row order.</p>
 <div class="table-wrap"><table aria-label="Case assumptions"><thead><tr><th scope="col">Assumption</th><th scope="col">Value</th><th scope="col">How to use it</th></tr></thead><tbody>
 <tr><th scope="row">Inventory cash budget</th><td>$27,000</td><td>Maximum cash available for the order.</td></tr>
 <tr><th scope="row">Downside demand as a share of base</th><td>80%</td><td>Multiply expected demand by 80% and round down to whole units for each product.</td></tr>
 </tbody></table></div></section>
+<section><h2>Prepare the data</h2><p>Use the two raw tabs. On Inputs, use COUNTIFS to flag repeated order-line IDs, then keep one row per ID. The repeated records are identical. Use XLOOKUP by order-line ID, normalize the SKU with TRIM and UPPER, convert quantities to numbers, and look up the category, product, expected demand, price, and cost in Product Catalog. Record raw, kept, repeated, and unmatched counts on Checks.</p></section>
 <section><h2>Build the model and verify it</h2><ul>
-<li>Assume no beginning inventory. Units sold equal the lower of order quantity and demand. Unsold units remain in inventory, with no salvage revenue or write-off during the eight-week period.</li>
+<li>Expected customer demand is how many units shoppers want. Projected units sold are limited by stock. In a practice example, order 100 and expect demand of 120: projected sales are 100 and unmet demand is 20. At 80% demand, shoppers want 96, projected sales are 96, and 4 units remain.</li>
+<li>Assume no beginning inventory. Apply MIN to demand and available units for each scenario. Round downside demand down to whole units first. Use MAX to calculate unmet demand and value remaining inventory at unit cost. Assume no salvage revenue or write-off during the eight-week period.</li>
 <li>Cash committed is the cost of the full order. Cost of goods sold applies only to units sold. Gross profit is revenue less cost of goods sold. Calculate total gross margin from total gross profit divided by total revenue.</li>
 <li>Compare cash committed with the budget and weigh the sales opportunity against cash tied up in unsold inventory. Use the supplied costs and prices throughout both scenarios.</li>
-<li>Complete the outputs on Analysis and Summary. Show an independent result for <strong>lean order base gross profit</strong> and a check of <strong>bulk order budget headroom</strong>. Record your method, comparison and conclusion on Summary.</li>
+<li><strong>Independent spot-check.</strong> Spot-check cash committed for the first lean-order item using its order quantity and catalog unit cost. Record your source values and arithmetic on Checks.</li>
+<li><strong>Controlled input change.</strong> Increase expected demand for the canvas tote by 10 units. Predict normal-demand sales for the lean order, record what changes, and restore the original demand. Record your prediction and observed result on Checks.</li>
 </ul></section>
-<section><h2>Summarize and visualize</h2><ul>
-<li>PivotTable 1 • Rows: Group (product category). Columns: Option. Values: Sum of cash committed.</li><li>PivotTable 2 • Rows: Option. Values: Sum of base gross profit and sum of downside gross profit.</li>
-<li>Chart the base and downside gross profit for both options. Build a second chart from PivotTable 1 that compares the options across product categories. Exclude grand totals from chart series.</li>
-<li>Format currency, percentages, and counts appropriately. Use clear headers, readable column widths, consistent precision, meaningful titles, and labels or legends that identify the cases or series.</li>
+<section class="output-requirements"><h2>Summarize and visualize</h2><ul>
+<li>PivotTable 1 • Rows: Group (product category). Columns: Option. Values: Sum of cash committed.</li><li>PivotTable 2 • Rows: Option. Values: Sum of unmet demand units - normal and sum of ending inventory at cost - downside.</li>
+<li>On Checks, use SUMIFS to total the first PivotTable measure for the listed option and group. Use COUNTIFS to count contributing rows. Compare the formula total with the matching PivotTable cell.</li>
+<li>Chart normal-demand and downside gross profit for both orders. Use the inventory and unmet-demand results to explain what changes. Build a second chart from PivotTable 1 that compares the options across product categories. Turn off grand totals in both PivotTables so the alternatives stay separate.</li>
+<li>Use conditional formatting to flag negative budget headroom in Summary. Format prices as currency with cents, inventory value as currency, and units as whole numbers. Use clear headers, readable column widths, and titles and series labels that identify the results.</li>
 </ul></section>
-<section class="records"><h2>Source data</h2>
-<p>The rows below match the Inputs worksheet. Use the starter workbook for the calculations.</p>
-<div class="table-wrap"><table aria-label="Case records"><thead><tr>
-<th scope="col">Option</th><th scope="col">Group</th><th scope="col">Product</th><th scope="col">Order units</th><th scope="col">Base demand</th><th scope="col">Unit price</th><th scope="col">Unit cost</th>
-</tr></thead><tbody>
-<tr><td>Lean order</td><td>Accessories</td><td>Canvas tote</td><td class="numeric">145</td><td class="numeric">170</td><td class="numeric">$19.00</td><td class="numeric">$8.00</td></tr>
-<tr><td>Lean order</td><td>Accessories</td><td>Key clip</td><td class="numeric">110</td><td class="numeric">130</td><td class="numeric">$12.00</td><td class="numeric">$4.00</td></tr>
-<tr><td>Lean order</td><td>Accessories</td><td>Cap</td><td class="numeric">94</td><td class="numeric">110</td><td class="numeric">$25.00</td><td class="numeric">$11.00</td></tr>
-<tr><td>Lean order</td><td>Accessories</td><td>Sunglasses</td><td class="numeric">72</td><td class="numeric">85</td><td class="numeric">$34.00</td><td class="numeric">$14.00</td></tr>
-<tr><td>Lean order</td><td>Apparel</td><td>Crew tee</td><td class="numeric">132</td><td class="numeric">155</td><td class="numeric">$29.00</td><td class="numeric">$12.00</td></tr>
-<tr><td>Lean order</td><td>Apparel</td><td>Long-sleeve tee</td><td class="numeric">85</td><td class="numeric">100</td><td class="numeric">$38.00</td><td class="numeric">$16.00</td></tr>
-<tr><td>Lean order</td><td>Apparel</td><td>Hoodie</td><td class="numeric">76</td><td class="numeric">90</td><td class="numeric">$54.00</td><td class="numeric">$24.00</td></tr>
-<tr><td>Lean order</td><td>Apparel</td><td>Windbreaker</td><td class="numeric">44</td><td class="numeric">52</td><td class="numeric">$65.00</td><td class="numeric">$29.00</td></tr>
-<tr><td>Lean order</td><td>Home goods</td><td>Camp mug</td><td class="numeric">119</td><td class="numeric">140</td><td class="numeric">$18.00</td><td class="numeric">$7.00</td></tr>
-<tr><td>Lean order</td><td>Home goods</td><td>Beach blanket</td><td class="numeric">72</td><td class="numeric">85</td><td class="numeric">$42.00</td><td class="numeric">$19.00</td></tr>
-<tr><td>Lean order</td><td>Home goods</td><td>Water bottle</td><td class="numeric">102</td><td class="numeric">120</td><td class="numeric">$28.00</td><td class="numeric">$12.00</td></tr>
-<tr><td>Lean order</td><td>Home goods</td><td>Market basket</td><td class="numeric">64</td><td class="numeric">75</td><td class="numeric">$36.00</td><td class="numeric">$16.00</td></tr>
-<tr><td>Bulk order</td><td>Accessories</td><td>Canvas tote</td><td class="numeric">280</td><td class="numeric">170</td><td class="numeric">$19.00</td><td class="numeric">$8.00</td></tr>
-<tr><td>Bulk order</td><td>Accessories</td><td>Key clip</td><td class="numeric">210</td><td class="numeric">130</td><td class="numeric">$12.00</td><td class="numeric">$4.00</td></tr>
-<tr><td>Bulk order</td><td>Accessories</td><td>Cap</td><td class="numeric">170</td><td class="numeric">110</td><td class="numeric">$25.00</td><td class="numeric">$11.00</td></tr>
-<tr><td>Bulk order</td><td>Accessories</td><td>Sunglasses</td><td class="numeric">135</td><td class="numeric">85</td><td class="numeric">$34.00</td><td class="numeric">$14.00</td></tr>
-<tr><td>Bulk order</td><td>Apparel</td><td>Crew tee</td><td class="numeric">235</td><td class="numeric">155</td><td class="numeric">$29.00</td><td class="numeric">$12.00</td></tr>
-<tr><td>Bulk order</td><td>Apparel</td><td>Long-sleeve tee</td><td class="numeric">155</td><td class="numeric">100</td><td class="numeric">$38.00</td><td class="numeric">$16.00</td></tr>
-<tr><td>Bulk order</td><td>Apparel</td><td>Hoodie</td><td class="numeric">150</td><td class="numeric">90</td><td class="numeric">$54.00</td><td class="numeric">$24.00</td></tr>
-<tr><td>Bulk order</td><td>Apparel</td><td>Windbreaker</td><td class="numeric">90</td><td class="numeric">52</td><td class="numeric">$65.00</td><td class="numeric">$29.00</td></tr>
-<tr><td>Bulk order</td><td>Home goods</td><td>Camp mug</td><td class="numeric">205</td><td class="numeric">140</td><td class="numeric">$18.00</td><td class="numeric">$7.00</td></tr>
-<tr><td>Bulk order</td><td>Home goods</td><td>Beach blanket</td><td class="numeric">140</td><td class="numeric">85</td><td class="numeric">$42.00</td><td class="numeric">$19.00</td></tr>
-<tr><td>Bulk order</td><td>Home goods</td><td>Water bottle</td><td class="numeric">185</td><td class="numeric">120</td><td class="numeric">$28.00</td><td class="numeric">$12.00</td></tr>
-<tr><td>Bulk order</td><td>Home goods</td><td>Market basket</td><td class="numeric">120</td><td class="numeric">75</td><td class="numeric">$36.00</td><td class="numeric">$16.00</td></tr>
-</tbody></table></div></section>
 </main></body></html>

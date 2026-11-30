@@ -57,22 +57,23 @@
       th, td { padding: .4rem; overflow-wrap: anywhere; }
       .points { width: auto; }
     }
-    @page { size: letter; margin: .6in; }
+    @page { size: letter; margin: .53in; }
     @media print {
-      body, header { color: #000; background: #fff; font-size: 10.5pt; line-height: 1.35; }
+      body, header { color: #000; background: #fff; font-size: 10pt; line-height: 1.24; }
       .wrap { width: 100%; }
       header { padding: 0 0 .6rem; border-bottom-width: 2px; }
       header a { color: #000; }
-      h1 { font-size: 27pt; }
+      h1 { font-size: 24pt; }
       h2 { font-size: 16pt; break-after: avoid; }
       h3 { font-size: 11pt; }
-      main { padding: .85rem 0 0; }
-      section + section { margin-top: 1rem; }
+      main { padding: .55rem 0 0; }
+      section + section { margin-top: .7rem; }
+      li + li { margin-top: .25rem; }
       .cases { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
       .case { padding: .6rem; break-inside: avoid; }
       .submission { break-before: page; }
-      table { font-size: 10pt; line-height: 1.27; }
-      th, td { padding: .28rem .42rem; }
+      table { font-size: 9.5pt; line-height: 1.22; }
+      th, td { padding: .22rem .38rem; }
       thead { color: #000; background: #fff; }
       tr { break-inside: avoid; }
       .rubric-link, .case-links { display: none; }
@@ -121,19 +122,20 @@
       <h2 id="work">Build and check your analysis</h2>
       <ol>
         <li><strong>Set up the comparison.</strong> Use the data and constraints in your case packet. Label your inputs, units, and assumptions. Compare both options over the same time period.</li>
-        <li><strong>Build the Excel model.</strong> Link your calculations to the inputs. Show the results for each option under the starting assumptions and under the same downside scenario. Explain whether your recommendation changes.</li>
-        <li><strong>Verify two results.</strong> In the workbook, recalculate one key result independently and check one case-specific total or constraint. Record what you checked, the result, and any correction. A constraint check can show that an option falls short.</li>
-        <li><strong>Format the workbook.</strong> Use clear headers, readable columns, consistent precision, and the correct formats for dollars, percentages, and counts. Make it easy to distinguish inputs from results.</li>
-        <li><strong>Build two Excel PivotTables.</strong> Use the workbook’s <code>CaseAnalysis</code> table and the fields in your case packet. Check the summaries against the source and refresh them after changes.</li>
-        <li><strong>Create two Excel charts.</strong> Chart the base and downside results for both options. Build a second chart from PivotTable 1 to compare the options by group. Use readable titles, units, and series labels. Exclude grand totals from the charts.</li>
+        <li><strong>Prepare and reconcile the data.</strong> Preserve the raw records, clean the keys or numeric values specified in your case, and use <code>XLOOKUP</code> to match related records. Log the row counts and investigate any unmatched IDs or duplicates on Checks.</li>
+        <li><strong>Build the Excel model.</strong> Link your calculations to the cleaned inputs. Compare both options under normal and downside conditions. Use functions that fit the question, including <code>SUMIFS</code> and <code>COUNTIFS</code> to reconcile a group and option.</li>
+        <li><strong>Verify how the model works.</strong> On Checks, independently recalculate one result from the original source values and show your arithmetic. Then predict the effect of the specified input change, test it, record the observed result, and restore the original input.</li>
+        <li><strong>Format the workbook for the decision maker.</strong> Use clear headers, readable columns, and appropriate currency, percentage, and whole-number formats. Distinguish inputs from results and use conditional formatting to flag negative headroom.</li>
+        <li><strong>Build two Excel PivotTables.</strong> Use <code>CaseAnalysis</code> and follow your case packet. Summarize where the result comes from and where the decision maker should investigate. Turn off grand totals that combine the options, reconcile one grouped total, and refresh after changes.</li>
+        <li><strong>Create two Excel charts.</strong> Follow the case packet for the decision chart on Summary. Build a second chart from PivotTable 1 to compare the options by group. Use clear titles, units, and series labels.</li>
       </ol>
     </section>
 
     <section class="submission" aria-labelledby="submit">
       <h2 id="submit">Submit in Canvas</h2>
       <ul>
-        <li><strong>One Excel workbook (.xlsx)</strong> with the scenario comparison, verification checks, two PivotTables, and two charts.</li>
-        <li><strong>One recommendation memo, up to one page.</strong> Address it to the owner, hospital leadership, or client. State your decision, cite at least two specific workbook results, and explain the tradeoff and what could change your recommendation. Put the memo on a clearly labeled workbook tab or submit it as a separate file.</li>
+        <li><strong>One Excel workbook (.xlsx)</strong> with the original source records, cleaned inputs, model and scenario comparison, Checks worksheet, two PivotTables, and two charts.</li>
+        <li><strong>One recommendation memo, up to one page.</strong> Address it to the owner, hospital leadership, or client. State your decision and cite at least two workbook results to explain the tradeoff. Identify the most important constraint, quantify the headroom or shortfall, and describe a specific change that would make you reconsider. Use a labeled workbook tab or a separate file.</li>
       </ul>
       <p class="policy"><strong>AI use is prohibited.</strong> Complete every part of this project without AI assistance, including the Excel analysis and recommendation memo. Be ready to explain your work in your own words.</p>
     </section>
@@ -152,43 +154,48 @@
         <tbody>
           <tr>
             <th scope="row">Decision and inputs</th>
-            <td class="points">10</td>
+            <td class="points">8</td>
             <td>States the decision and identifies both options. Uses the case data, labels inputs and units, and states the assumptions and constraints that affect the comparison.</td>
           </tr>
           <tr>
+            <th scope="row">Data preparation</th>
+            <td class="points">10</td>
+            <td>Preserves the original records, cleans the specified fields, matches related data correctly, and reconciles source and model counts. Explains duplicates or unresolved matches.</td>
+          </tr>
+          <tr>
             <th scope="row">Excel calculations</th>
-            <td class="points">25</td>
-            <td>Calculates the required measures accurately for both options. Uses linked formulas for calculated results and makes the inputs easy to trace.</td>
+            <td class="points">22</td>
+            <td>Calculates the required measures accurately for both options. Uses appropriate Excel functions and linked formulas that update from the inputs. The grouped sums and counts are traceable.</td>
           </tr>
           <tr>
             <th scope="row">Scenario analysis</th>
-            <td class="points">15</td>
+            <td class="points">12</td>
             <td>Compares both options over the same period, applies the same downside scenario to both, and explains what changed and why it matters to the decision.</td>
           </tr>
           <tr>
             <th scope="row">Verification</th>
             <td class="points">15</td>
-            <td>Independently recalculates one key result and checks one case-specific total or constraint. Records the outcomes and any corrections so someone else can follow the checks.</td>
+            <td>Shows a reproducible spot-check from the raw values, predicts and tests a controlled input change, records the difference, and restores the original input.</td>
           </tr>
           <tr>
             <th scope="row">Workbook formatting</th>
-            <td class="points">5</td>
-            <td>Uses clear headers, readable columns, consistent precision, and appropriate currency, percentage, and count formats. Inputs and results are easy to distinguish.</td>
+            <td class="points">8</td>
+            <td>Uses clear headers, readable columns, consistent precision, and appropriate formats. Distinguishes inputs from results and flags negative headroom through conditional formatting.</td>
           </tr>
           <tr>
             <th scope="row">PivotTables</th>
             <td class="points">7</td>
-            <td>Builds two refreshable Excel PivotTables from CaseAnalysis with the required fields and correct aggregations. The summaries agree with the source.</td>
+            <td>Builds two refreshable PivotTables with the required fields and correct aggregations. Avoids totals that combine alternatives and reconciles one grouped value to a formula total.</td>
           </tr>
           <tr>
             <th scope="row">Charts</th>
             <td class="points">8</td>
-            <td>Builds one chart comparing scenarios and one chart based on PivotTable 1. Both use the correct data and have clear titles, units, and series labels.</td>
+            <td>Builds the case-specific decision chart and a chart based on PivotTable 1. Both use the correct data and have clear titles, units, and series labels.</td>
           </tr>
           <tr>
             <th scope="row">Recommendation memo</th>
-            <td class="points">15</td>
-            <td>Makes a clear recommendation to the intended reader, cites at least two workbook results, and explains the tradeoff and the conditions that could change the decision.</td>
+            <td class="points">10</td>
+            <td>Makes a recommendation supported by two or more workbook results. Explains the tradeoff, quantifies headroom or shortfall on the key constraint, and identifies when to reconsider.</td>
           </tr>
         </tbody>
         <tfoot>

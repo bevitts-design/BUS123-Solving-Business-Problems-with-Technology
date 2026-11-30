@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUS123 Capstone | Tidal Goods Co. | Build from Raw Data</title>
+<style>
+  :root { --ink:#1a1f2c; --steel:#355773; --sage:#4a7c5e; --paper:#faf8f3; --wash:#eaf3ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif; }
+  main { width:min(100% - 2rem, 52rem); margin:auto; padding:2rem 0; }
+  header { border-bottom:3px solid var(--sage); padding-bottom:.8rem; }
+  h1,h2 { font-family:Georgia,serif; line-height:1.16; }
+  h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
+  h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
+  p { margin:.35rem 0 .65rem; }
+  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
+  li + li { margin-top:.3rem; }
+  a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
+  .course { font-size:.85rem; font-weight:750; }
+  .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  code { font-size:.92em; }
+  @page { size:letter; margin:.55in; }
+  @media print {
+    body { background:white; font-size:10.5pt; line-height:1.27; }
+    main { width:100%; padding:0; }
+    h1 { font-size:25pt; }
+    h2 { font-size:14pt; break-after:avoid; }
+    p { margin:.25rem 0 .5rem; }
+    .download { display:none; }
+    #compare { break-before:page; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="course">BUS123 Capstone Project</p>
+  <h1>Tidal Goods Co.</h1>
+  <p><strong>Build from raw data.</strong> Recommend either the lean order or the bulk order for an eight-week selling period. Help the owner weigh gross profit, cash tied up in inventory, and the risk of running short of stock.</p>
+  <p class="download"><a href="bus123-capstone-m03-l01-option-a-raw-data.xlsx">Download the raw-data workbook</a> · <a href="../bus123-capstone-m03-l01-project.html#rubric">View the shared rubric</a></p>
+  <p><strong>AI use is prohibited for every part of this project.</strong></p>
+</header>
+
+<section aria-labelledby="setup">
+  <h2 id="setup">1. Set up the workbook</h2>
+  <p>Save a working copy. Keep the original <strong>Order Export</strong> and <strong>Product Catalog</strong> intact, and link your model to the values on <strong>Assumptions</strong>. Create your own worksheets, headings, tables, and calculation layout. Make it easy to locate the cleaned data, model, decision summary, checks, and PivotTables.</p>
+</section>
+
+<section aria-labelledby="clean">
+  <h2 id="clean">2. Clean and match the records</h2>
+  <ul>
+    <li>Use <code>COUNTIFS</code> to flag repeated order-line IDs. Keep one copy of each ID in the analysis and record which repeats you excluded. The export covers both orders, so the same SKU can legitimately appear once per order.</li>
+    <li>Remove extra spaces from order labels and SKUs. Normalize SKU case and convert quantities stored as text into numbers. <code>TRIM</code>, <code>UPPER</code>, and <code>VALUE</code> can help.</li>
+    <li>Use <code>XLOOKUP</code> with the cleaned SKU to bring in the product, category, expected customer demand, unit price, and unit cost from Product Catalog. Flag unmatched SKUs before modeling them.</li>
+    <li>Reconcile raw rows, kept rows, extra copies excluded, and unmatched IDs. Put one cleaned row per order-line ID in an Excel Table. Use that table, with your calculated columns, as the source for both PivotTables.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="model">
+  <h2 id="model">3. Model normal and downside demand</h2>
+  <p class="example"><strong>Practice example.</strong> If you order 100 units and customers want 120, projected units sold are 100 and unmet demand is 20. With demand at 80%, customers want 96, projected units sold are 96, and 4 units remain. This example uses separate numbers from the case.</p>
+  <ul>
+    <li>Start with zero inventory. Use the expected customer demand from the catalog for the normal scenario. For the downside, multiply demand by the assumption and round down to a whole unit for each product. Use <code>MIN</code> to cap projected units sold at available stock.</li>
+    <li>For each order line, calculate cash committed on the full order. For each scenario, calculate projected units sold, sales revenue, cost of goods sold, gross profit, ending inventory at cost, and unmet demand. Use cost for units sold in cost of goods sold. Use <code>MAX</code> to keep unmet demand at or above zero.</li>
+    <li>Use the same selling prices and unit costs in both scenarios. Assume no salvage revenue or write-off during the eight-week period.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="compare">
+  <h2 id="compare">4. Build the decision summary</h2>
+  <p>Compare the lean and bulk orders. Show total cash committed and budget headroom, plus revenue, gross profit, gross margin, ending inventory at cost, unmet units, and the number of products with unmet demand for each scenario. Calculate gross margin from total gross profit divided by total revenue. Use <code>SUMIFS</code> for totals by order and <code>COUNTIFS</code> for counts by order and condition.</p>
+</section>
+
+<section aria-labelledby="pivots">
+  <h2 id="pivots">5. Build two PivotTables and two charts</h2>
+  <ul>
+    <li><strong>PivotTable 1.</strong> Compare total cash committed by product category and order. Use category for rows, order for columns, and sum of cash committed for values.</li>
+    <li><strong>PivotTable 2.</strong> Use order for rows. Show total unmet demand units under normal demand and total ending inventory at cost under downside demand. Turn off grand totals in both PivotTables and refresh after any source changes.</li>
+    <li><strong>Charts.</strong> Chart gross profit under normal and downside demand for both orders. Build a second chart from PivotTable 1 comparing cash committed by category and order. Give both charts clear titles, units, and series labels.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="checks">
+  <h2 id="checks">6. Verify the work</h2>
+  <ul>
+    <li>Independently calculate cash committed for the <strong>lean-order Canvas tote</strong> using its order quantity from the export and unit cost from the catalog. Show the source values, arithmetic, model result, and difference.</li>
+    <li>Predict what happens to normal-demand projected sales for the lean-order Canvas tote if expected demand rises by 10 units. In your working copy, change that catalog input, recalculate, record the original value, test value, prediction, and observed result, then restore the original input.</li>
+    <li>Use <code>SUMIFS</code> to calculate cash committed for <strong>Accessories in the lean order</strong> and <code>COUNTIFS</code> to count the contributing rows. Compare the sum with the matching cell in PivotTable 1 and record the difference.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="finish">
+  <h2 id="finish">7. Format, recommend, and submit</h2>
+  <p>Choose your own layout and visual style. Make headings and columns readable, use appropriate formats for dollars, percentages, and counts, and distinguish inputs from calculations. Use conditional formatting to flag negative budget headroom.</p>
+  <p>Submit the completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to the owner. Recommend one order, cite at least two workbook results to explain the tradeoff, quantify headroom or shortfall against the inventory budget, and state what would make you reconsider. Put the memo on a labeled workbook tab or submit it separately.</p>
+</section>
+</main>
+</body>
+</html>

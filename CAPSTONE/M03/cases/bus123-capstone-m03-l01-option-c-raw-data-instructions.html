@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUS123 Capstone | Meridian Advisory Group | Build from Raw Data</title>
+<style>
+  :root { --ink:#1a1f2c; --steel:#355773; --sage:#4a7c5e; --paper:#faf8f3; --wash:#eaf3ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif; }
+  main { width:min(100% - 2rem, 52rem); margin:auto; padding:2rem 0; }
+  header { border-bottom:3px solid var(--sage); padding-bottom:.8rem; }
+  h1,h2 { font-family:Georgia,serif; line-height:1.16; }
+  h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
+  h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
+  p { margin:.35rem 0 .65rem; }
+  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
+  li + li { margin-top:.3rem; }
+  a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
+  .course { font-size:.85rem; font-weight:750; }
+  .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  code { font-size:.92em; }
+  @page { size:letter; margin:.55in; }
+  @media print {
+    body { background:white; font-size:9.75pt; line-height:1.24; }
+    main { width:100%; padding:0; }
+    h1 { font-size:25pt; }
+    h2 { margin:.8rem 0 .3rem; font-size:13.5pt; break-after:avoid; }
+    p { margin:.25rem 0 .5rem; }
+    .download { display:none; }
+    .page-two { break-before:page; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="course">BUS123 Capstone Project</p>
+  <h1>Meridian Advisory Group</h1>
+  <p><strong>Build from raw data.</strong> Recommend the Growth mix or Balanced mix for a client’s $100,000 one-year portfolio. Weigh modeled growth against the client’s concentration and downside-loss limits.</p>
+  <p class="download"><a href="bus123-capstone-m03-l01-option-c-raw-data.xlsx">Download the raw-data workbook</a> · <a href="../bus123-capstone-m03-l01-project.html#rubric">View the shared rubric</a></p>
+  <p><strong>AI use is prohibited for every part of this project.</strong></p>
+</header>
+
+<section aria-labelledby="step-1">
+  <h2 id="step-1">1. Set up the workbook</h2>
+  <p>Save a working copy. Preserve <strong>Proposed Allocations</strong> and <strong>Market Data</strong>, and link to <strong>Assumptions</strong>. Create your own sheets, headings, and layout for cleaned data, modeling, the decision summary, verification, and PivotTables. Returns and percentage limits appear as decimals in the source.</p>
+</section>
+
+<section aria-labelledby="step-2">
+  <h2 id="step-2">2. Clean and match the records</h2>
+  <ul>
+    <li>Normalize holding IDs with <code>TRIM</code> and <code>UPPER</code>. Use <code>XLOOKUP</code> to retrieve each holding name, asset class, and both scenario return rates from Market Data. Flag any unmatched IDs.</li>
+    <li>Record source, matched, and unmatched counts. Use <code>COUNTIFS</code> to verify each holding appears once per option. The same holding can appear in both mixes. Check that each mix allocates the full amount and put the 24 matched rows in one Excel Table.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-3">
+  <h2 id="step-3">3. Model returns and concentration</h2>
+  <ul>
+    <li>Calculate each holding’s weight as allocated dollars divided by the investment amount. For each scenario, calculate dollar return as allocation times the scenario rate and ending value as allocation plus dollar return. Calculate the contribution to portfolio return as weight times the scenario rate.</li>
+    <li><strong>Practice example.</strong> A $5,000 holding in a $50,000 mix weighs 10%. A −4% return produces a $200 loss and contributes −0.4 percentage points to portfolio return.</li>
+    <li>Apply the supplied one-year scenario returns to both mixes. They include income. Assume no fees, taxes, trades, or rebalancing. Keep the signs on dollar and percentage return contributions, and use the supplied asset classifications.</li>
+  </ul>
+</section>
+
+<section class="page-two" aria-labelledby="step-4">
+  <h2 id="step-4">4. Build the decision summary</h2>
+  <p>Show each mix’s total allocation, base and downside dollar and percentage returns, and largest asset-class weight. Use <code>SUMIFS</code> to total weight by mix and asset class, and <code>MAX</code> to find the largest class weight. Calculate concentration headroom as the class limit minus that weight. Calculate downside headroom as the signed scenario return minus the negative return floor. A −9% return against a −8% floor is a 1-percentage-point shortfall.</p>
+</section>
+
+<section aria-labelledby="step-5">
+  <h2 id="step-5">5. Build two PivotTables and two charts</h2>
+  <ul>
+    <li><strong>PivotTable 1.</strong> Sum portfolio weight by asset class and mix. <strong>PivotTable 2.</strong> Sum downside dollar return by asset class and mix. Interpret the largest loss contributors and any offsets. Use the same model table for both, turn off grand totals, and refresh after changes.</li>
+    <li><strong>Charts.</strong> Compare the largest asset-class weight and modeled downside loss for both mixes against their respective limits. Show loss magnitude as positive, or zero if there is a gain. Build a second chart from PivotTable 1 to compare class weights across the two mixes. Label titles, units, and series clearly.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-6">
+  <h2 id="step-6">6. Verify the work</h2>
+  <ul>
+    <li>Independently calculate the Broad market ETF’s downside dollar return in the Growth mix. Record the source allocation and rate, arithmetic, workbook result, and difference.</li>
+    <li>Predict the change in Growth mix downside dollar return if the ETF’s downside rate falls by <strong>4 percentage points</strong>. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original rate.</li>
+    <li>Use <code>SUMIFS</code> to total <strong>Equity weight in the Growth mix</strong> and <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-7">
+  <h2 id="step-7">7. Format, recommend, and submit</h2>
+  <ul>
+    <li>Choose your layout and visual style. Make headings readable and distinguish inputs from calculations. Format dollars as currency and weights and returns as percentages. Label headroom differences in percentage points and flag negative headroom with conditional formatting.</li>
+    <li>Submit your completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to the client. Recommend a mix, cite two or more workbook results, quantify headroom or shortfall on the most important limit, and say what would make you reconsider. Include the memo on a labeled tab or in a separate file.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

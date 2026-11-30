@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUS123 Capstone | Harborside Medical Center | Build from Raw Data</title>
+<style>
+  :root { --ink:#1a1f2c; --steel:#355773; --sage:#4a7c5e; --paper:#faf8f3; --wash:#eaf3ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif; }
+  main { width:min(100% - 2rem, 52rem); margin:auto; padding:2rem 0; }
+  header { border-bottom:3px solid var(--sage); padding-bottom:.8rem; }
+  h1,h2 { font-family:Georgia,serif; line-height:1.16; }
+  h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
+  h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
+  p { margin:.35rem 0 .65rem; }
+  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
+  li + li { margin-top:.3rem; }
+  a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
+  .course { font-size:.85rem; font-weight:750; }
+  .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  code { font-size:.92em; }
+  @page { size:letter; margin:.55in; }
+  @media print {
+    body { background:white; font-size:9.75pt; line-height:1.24; }
+    main { width:100%; padding:0; }
+    h1 { font-size:25pt; }
+    h2 { margin:.8rem 0 .3rem; font-size:13.5pt; break-after:avoid; }
+    p { margin:.25rem 0 .5rem; }
+    .download { display:none; }
+    .page-two { break-before:page; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="course">BUS123 Capstone Project</p>
+  <h1>Harborside Medical Center</h1>
+  <p><strong>Build from raw data.</strong> Recommend whether Harborside should pay cash for an MRI or finance part of the purchase. Compare the cash position immediately after purchase and over the next 12 months, then evaluate interest over the full loan term.</p>
+  <p class="download"><a href="bus123-capstone-m03-l01-option-b-raw-data.xlsx">Download the raw-data workbook</a> · <a href="../bus123-capstone-m03-l01-project.html#rubric">View the shared rubric</a></p>
+  <p><strong>AI use is prohibited for every part of this project.</strong></p>
+</header>
+
+<section aria-labelledby="step-1">
+  <h2 id="step-1">1. Set up the workbook</h2>
+  <p>Save a working copy. Preserve <strong>Cash Export</strong> and link to <strong>Assumptions</strong>. Create your own sheets, headings, and layout for cleaned inputs, the cash model, the decision summary, verification, and PivotTables. APR appears as a decimal in the source.</p>
+</section>
+
+<section aria-labelledby="step-2">
+  <h2 id="step-2">2. Clean and match the records</h2>
+  <ul>
+    <li>Normalize month IDs with <code>TRIM</code> and <code>UPPER</code> to match M01 through M12. Convert text cash amounts to numbers, keeping each cleaned ID aligned with its source amount.</li>
+    <li>Use <code>XLOOKUP</code> to match operating cash to each month under both financing options. Flag missing or repeated IDs and record source, matched, and unmatched counts.</li>
+    <li>Build an Excel Table with 24 rows, one for each option and month, and a quarter field for the PivotTables. Track the immediate post-purchase balance separately.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-3">
+  <h2 id="step-3">3. Model the purchase and 12 months of cash</h2>
+  <ul>
+    <li>Calculate cash immediately after purchase as opening cash plus borrowing less the MRI price. Use <code>PMT</code> with APR divided by 12 and the term in months. Show the payment as a positive outflow. The pay-cash option has zero proceeds and zero payments.</li>
+    <li>For each option, subtract the monthly payment from operating cash and add that net amount to the previous cash balance. Build separate paths for base and downside. Use the stated downside reduction each month. Exclude depreciation, taxes on the financing choice, fees, and other borrowing.</li>
+    <li><strong>Practice example.</strong> If a hospital starts the month with $55,000, generates $6,000 in operating cash, and pays $2,000 toward a loan, it ends with $59,000. That balance starts the following month.</li>
+    <li>Use <code>IF</code> to flag any month-end balance below the cash floor for each scenario. Check the immediate post-purchase balance separately.</li>
+  </ul>
+</section>
+
+<section class="page-two" aria-labelledby="step-4">
+  <h2 id="step-4">4. Build the decision summary</h2>
+  <p>For each option, show cash after purchase, monthly payment, and total contractual interest (total payments less principal). For both scenarios, show year-end cash, minimum cash including the purchase-day balance, and the number of month-ends below the floor. Calculate downside headroom as minimum downside cash minus the floor. Identify when any shortfall occurs.</p>
+</section>
+
+<section aria-labelledby="step-5">
+  <h2 id="step-5">5. Build two PivotTables and two charts</h2>
+  <ul>
+    <li><strong>PivotTable 1.</strong> Sum base operating cash after debt by quarter and financing option. <strong>PivotTable 2.</strong> Sum the base and downside month-end flags by option. Use the 24-row model table for both. Turn off grand totals and refresh after source changes.</li>
+    <li><strong>Charts.</strong> Plot downside cash for both options and the cash floor on one line chart. Include the immediate post-purchase balance, then Months 1–12. Build a second chart from PivotTable 1 to compare base operating cash after debt across quarters and options. Label both charts clearly.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-6">
+  <h2 id="step-6">6. Verify the work</h2>
+  <ul>
+    <li>Independently calculate cash immediately after purchase under the partial loan. Record the source values, arithmetic, workbook result, and difference.</li>
+    <li>Predict the effect on Month 12 downside cash under the partial loan if the monthly reduction rises by $500. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original assumption.</li>
+    <li>Use <code>SUMIFS</code> to total base operating cash after debt for <strong>Q1 under Pay cash</strong>. Use <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="step-7">
+  <h2 id="step-7">7. Format, recommend, and submit</h2>
+  <ul>
+    <li>Choose your own layout and visual style. Make headings readable, distinguish inputs from calculations, format payments with cents and balances in whole dollars, and use conditional formatting for negative cash-floor headroom.</li>
+    <li>Submit your completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to hospital leadership. Recommend an option, cite two or more workbook results, quantify cash-floor headroom or shortfall, and explain what would make you reconsider. Include the memo on a labeled tab or in a separate file.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

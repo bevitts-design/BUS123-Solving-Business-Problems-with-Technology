@@ -767,7 +767,7 @@
       "module": "M03",
       "lesson": "L01",
       "title": "BUS123 Capstone Project",
-      "choiceInstructions": "Choose one case. All three use the same assignment and rubric. AI use is prohibited for every part of this project.",
+      "choiceInstructions": "Choose one case and build your Excel analysis from the raw data. All three use the same rubric. AI use is prohibited for every part of this project.",
       "status": "Live",
       "caseStudy": "Tidal Goods Co. · Harborside Medical Center · Meridian Advisory Group",
       "skillFocus": [
@@ -799,13 +799,13 @@
           "materials": [
             {
               "type": "Activity Instructions",
-              "label": "Case Packet",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-a-packet.html"
+              "label": "Case Instructions",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-a-raw-data-instructions.html"
             },
             {
               "type": "Starter Workbook",
-              "label": "Excel Starter",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-a-starter.xlsx"
+              "label": "Raw Data Workbook",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-a-raw-data.xlsx"
             }
           ]
         },
@@ -817,13 +817,13 @@
           "materials": [
             {
               "type": "Activity Instructions",
-              "label": "Case Packet",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-b-packet.html"
+              "label": "Case Instructions",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-b-raw-data-instructions.html"
             },
             {
               "type": "Starter Workbook",
-              "label": "Excel Starter",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-b-starter.xlsx"
+              "label": "Raw Data Workbook",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-b-raw-data.xlsx"
             }
           ]
         },
@@ -835,13 +835,13 @@
           "materials": [
             {
               "type": "Activity Instructions",
-              "label": "Case Packet",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-c-packet.html"
+              "label": "Case Instructions",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-c-raw-data-instructions.html"
             },
             {
               "type": "Starter Workbook",
-              "label": "Excel Starter",
-              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-c-starter.xlsx"
+              "label": "Raw Data Workbook",
+              "path": "CAPSTONE/M03/cases/bus123-capstone-m03-l01-option-c-raw-data.xlsx"
             }
           ]
         }

@@ -14,21 +14,26 @@
   h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
   h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
   p { margin:.35rem 0 .65rem; }
-  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
-  li + li { margin-top:.3rem; }
+  ol { margin:.35rem 0 .7rem; padding-left:1.75rem; }
+  li + li { margin-top:.45rem; }
+  li::marker { color:var(--steel); font-weight:700; }
   a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
   .course { font-size:.85rem; font-weight:750; }
   .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  .worksheet-layout { max-width:37.5rem; margin:.65rem 0 .85rem; break-inside:avoid; }
+  .worksheet-layout img { display:block; width:100%; height:auto; border:1px solid #c4d0ce; border-radius:.25rem; }
+  .worksheet-layout figcaption { margin-top:.3rem; font-size:.875rem; color:var(--steel); }
   code { font-size:.92em; }
   @page { size:letter; margin:.55in; }
   @media print {
-    body { background:white; font-size:9.75pt; line-height:1.24; }
+    body { background:white; font-size:10.5pt; line-height:1.27; }
     main { width:100%; padding:0; }
     h1 { font-size:25pt; }
-    h2 { margin:.8rem 0 .3rem; font-size:13.5pt; break-after:avoid; }
+    h2 { font-size:14pt; break-after:avoid; }
     p { margin:.25rem 0 .5rem; }
     .download { display:none; }
-    .page-two { break-before:page; }
+    .worksheet-layout { max-width:4.25in; }
+    li { break-inside:avoid; }
   }
 </style>
 </head>
@@ -43,60 +48,102 @@
 </header>
 
 <section aria-labelledby="step-1">
-  <h2 id="step-1">1. Set up the workbook</h2>
-  <p>Save a working copy. Preserve <strong>Cash Export</strong> and link to <strong>Assumptions</strong>. Create your own sheets, headings, and layout for cleaned inputs, the cash model, the decision summary, verification, and PivotTables. APR appears as a decimal in the source.</p>
+  <h2 id="step-1">Set up your working file</h2>
+  <ol>
+    <li><strong>Save a working copy of the workbook.</strong> Keep the downloaded file as your backup.</li>
+    <li><strong>Duplicate the entire Cash Export worksheet.</strong> On Windows, right-click its tab, choose <strong>Move or Copy</strong>, check <strong>Create a copy</strong>, and click <strong>OK</strong>. On Mac, hold <strong>Option</strong> while dragging the tab along the tab bar. Release the mouse before letting go of <strong>Option</strong>. Name the copy <strong>Cash Working</strong> and keep <strong>Cash Export</strong> intact.</li>
+    <li><strong>Convert text cash amounts to numbers.</strong> On <strong>Cash Working</strong>, add an <strong>Operating cash</strong> column beside <strong>Operating cash as received</strong>. Use <code>TRIM</code> to remove extra spaces and <code>VALUE</code> to turn the cleaned amounts into numbers. Fill the formula down to keep each amount beside its original month ID.</li>
+    <li><strong>Create and name the Excel Table.</strong> On <strong>Cash Working</strong>, select the records and headers, including the new numeric column. Insert a table and confirm that it has headers. Click inside the table and enter <code>HarborsideCash</code> in the <strong>Table Name</strong> field on the <strong>Table</strong> tab (Mac) or <strong>Table Design</strong> tab (Windows).</li>
+    <li><strong>Create two blank worksheets.</strong> Use the <strong>+</strong> beside the sheet tabs to add <strong>Summary</strong> and <strong>Checks</strong>. Leave both blank for now. You’ll use Checks in step 7 and Summary in step 18.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-2">
-  <h2 id="step-2">2. Clean and match the records</h2>
-  <ul>
-    <li>Normalize month IDs with <code>TRIM</code> and <code>UPPER</code> to match M01 through M12. Convert text cash amounts to numbers, keeping each cleaned ID aligned with its source amount.</li>
-    <li>On Checks, use <code>COUNTA</code> for month IDs and <code>COUNT</code> for numeric cash amounts. Record both counts in Cash Export and in the cleaned monthly records before using them in both financing options. Explain any difference.</li>
-    <li>Use <code>XLOOKUP</code> to match operating cash to each month under both financing options. Flag missing or repeated IDs and record source, matched, and unmatched counts.</li>
-    <li>Build an Excel Table with 24 rows, one for each option and month, and a quarter field for the PivotTables. Track the immediate post-purchase balance separately.</li>
-  </ul>
+  <h2 id="step-2">Clean and match the records</h2>
+  <ol start="6">
+    <li><strong>Clean the month IDs.</strong> In <code>HarborsideCash</code>, add a <strong>Clean month ID</strong> column. Use <code>TRIM</code> and <code>UPPER</code> to make the IDs consistent from M01 through M12.</li>
+    <li id="source-reconciliation"><strong>Build Source reconciliation on Checks.</strong> Add the headings <strong>Check</strong>, <strong>Cash Export</strong>, <strong>Cash Working</strong>, and <strong>Notes</strong>. Add one row for the month ID count using <code>COUNTA</code> and one row for the numeric cash amount count using <code>COUNT</code>. Enter both counts for each source and explain any differences in Notes.
+      <p>See the <a href="#checks-layout">blank Checks worksheet format</a> under <strong>Verify the work on Checks</strong>.</p>
+    </li>
+    <li><strong>Create and name the model table.</strong> Add a <strong>Cash Model</strong> worksheet with the headings <strong>Financing option</strong>, <strong>Month ID</strong>, and <strong>Quarter</strong>. Make 24 rows by listing M01 through M12 in order for <strong>Pay cash</strong> and again for <strong>Partial loan</strong>. Fill in the quarters. Format the range as an Excel Table and name it <code>HarborsideModel</code>. Track purchase-day balances separately.</li>
+    <li><strong>Look up operating cash for each model row.</strong> Add an <strong>Operating cash</strong> column to <code>HarborsideModel</code>. Use <code>XLOOKUP</code> to match each month to its cleaned cash amount in <code>HarborsideCash</code>.</li>
+    <li id="month-matches"><strong>Check for missing or repeated month IDs.</strong> On <strong>Checks</strong>, add a <strong>Month matches</strong> section. Use <code>COUNTIFS</code> to check that each month appears once in <code>HarborsideCash</code> and once per option in <code>HarborsideModel</code>. Record source, matched, and unmatched counts and flag any problems before modeling.
+      <p>See the <a href="#checks-layout">blank Checks worksheet format</a> under <strong>Verify the work on Checks</strong>.</p>
+    </li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-3">
-  <h2 id="step-3">3. Model the purchase and 12 months of cash</h2>
-  <ul>
-    <li>Calculate cash immediately after purchase as opening cash plus borrowing less the MRI price. Use <code>PMT</code> with APR divided by 12 and the term in months. Show the payment as a positive outflow. The pay-cash option has zero proceeds and zero payments.</li>
-    <li>For each option, subtract the monthly payment from operating cash and add that net amount to the previous cash balance. Build separate paths for base and downside. Use the stated downside reduction each month. Exclude depreciation, taxes on the financing choice, fees, and other borrowing.</li>
-    <li><strong>Practice example.</strong> If a hospital starts the month with $55,000, generates $6,000 in operating cash, and pays $2,000 toward a loan, it ends with $59,000. That balance starts the following month.</li>
-    <li>For each scenario, use <code>IF</code> to flag each month-end with 1 if its balance is below the cash floor and 0 otherwise. Check the immediate post-purchase balance separately.</li>
-  </ul>
+  <h2 id="step-3">Model the purchase and 12 months of cash</h2>
+  <p>Use the same operating cash data for both financing options. Exclude depreciation, taxes on the financing choice, fees, and other borrowing.</p>
+  <ol start="11">
+    <li><strong>Calculate cash immediately after purchase.</strong> On <strong>Cash Model</strong>, create a <strong>Financing inputs</strong> section outside the monthly table. Add a <strong>Purchase-day cash</strong> result for each option. Link to <strong>Assumptions</strong> and calculate opening cash plus any borrowing less the MRI price.</li>
+    <li><strong>Calculate the monthly loan payment.</strong> In <strong>Financing inputs</strong> on <strong>Cash Model</strong>, add a <strong>Monthly payment</strong> result for each option. Use <code>PMT</code> for Partial loan. Work in monthly periods and convert the annual rate to a monthly rate. Show the payment as a positive outflow and use zero for Pay cash.</li>
+    <li><strong>Calculate base monthly cash flow after debt.</strong> Add a <strong>Base net cash flow</strong> column to <code>HarborsideModel</code>. Subtract the appropriate monthly payment from operating cash for each row.</li>
+    <li><strong>Calculate downside monthly cash flow after debt.</strong> Add a <strong>Downside net cash flow</strong> column to <code>HarborsideModel</code>. Subtract <strong>Downside monthly cash reduction</strong> on <strong>Assumptions</strong> from the base net cash flow each month.</li>
+    <li><strong>Build the base and downside cash balances.</strong> Add a month-end balance column for each scenario in <code>HarborsideModel</code>. Start each option and scenario with its purchase-day balance. Add the first month’s net cash flow, then carry each ending balance into the following month within the same option and scenario.</li>
+    <li><strong>Flag month-end balances below the cash floor.</strong> Add a flag column for each scenario in <code>HarborsideModel</code>. Use <code>IF</code> to return 1 for a breach and 0 otherwise.</li>
+    <li><strong>Check the purchase-day balance separately.</strong> In <strong>Financing inputs</strong> on <strong>Cash Model</strong>, record whether each option meets the cash floor on purchase day. Keep that result outside the month-end flags.</li>
+  </ol>
+  <p class="example"><strong>Practice example.</strong> If a hospital starts the month with $55,000, generates $6,000 in operating cash, and pays $2,000 toward a loan, it ends with $59,000. That balance starts the following month.</p>
 </section>
 
-<section class="page-two" aria-labelledby="step-4">
-  <h2 id="step-4">4. Build the decision summary</h2>
-  <p>For each option, show cash after purchase, monthly payment, and total contractual interest (total payments less principal). For both scenarios, show year-end cash and the number of month-ends below the floor. Use <code>MIN</code> across all 13 cash balances, from purchase day through Month 12, to find the lowest balance for each option and scenario. Calculate downside headroom as minimum downside cash minus the floor. Identify when any shortfall occurs.</p>
-  <p>Use <code>AVERAGE</code> on the 12 monthly net cash flows after debt payments for each option and scenario. Use the average and minimum balance for one option to explain how positive average monthly cash flow can coexist with a cash-floor breach.</p>
+<section aria-labelledby="step-4">
+  <h2 id="step-4">Build the decision summary</h2>
+  <ol start="18">
+    <li><strong>Start the financing comparison on Summary.</strong> Add the column headings <strong>Measure</strong>, <strong>Pay cash</strong>, and <strong>Partial loan</strong>. Add rows for <strong>Purchase-day cash</strong>, <strong>Monthly payment</strong>, and <strong>Total interest</strong>. For the loan, multiply the monthly payment by the full term in months and subtract principal to find total interest. Use zero interest for Pay cash.
+      <p>See the <a href="#summary-layout">blank Summary worksheet format</a> below.</p>
+    </li>
+    <li><strong>Show year-end cash and count months below the floor.</strong> On <strong>Summary</strong>, add <strong>Base</strong> and <strong>Downside</strong> sections below the financing comparison. In each section, add rows for <strong>Month 12 cash</strong> and <strong>Month-ends below the floor</strong>. Use <code>SUM</code> to total the month-end flags for each option and scenario.
+      <figure class="worksheet-layout" id="summary-layout">
+        <a href="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" aria-label="Open the full-size blank Summary layout">
+          <img src="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" width="1240" height="894" alt="Blank Summary with Measure, Pay cash, and Partial loan columns. The financing comparison shows purchase-day cash, monthly payment, and total interest. Base and Downside each show Month 12 cash and month-ends below the floor.">
+        </a>
+        <figcaption>Blank Summary worksheet layout after step 19</figcaption>
+      </figure>
+    </li>
+    <li><strong>Find the minimum cash balance for each option and scenario.</strong> Add a <strong>Minimum cash balance</strong> row in each scenario section on <strong>Summary</strong>. Use <code>MIN</code> across all 13 balances, including purchase day. Note when any shortfall occurs.</li>
+    <li><strong>Calculate downside headroom.</strong> Add a <strong>Cash-floor headroom</strong> row in the <strong>Downside</strong> section on <strong>Summary</strong>. Subtract the cash floor from the lowest downside balance for each option.</li>
+    <li><strong>Calculate and interpret average monthly net cash flow.</strong> Add an <strong>Average monthly net cash flow</strong> row in each scenario section on <strong>Summary</strong>. Use <code>AVERAGE</code> across the 12 months. Below the comparison, explain how one option can show positive average net cash flow and still breach the cash floor.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-5">
-  <h2 id="step-5">5. Build two PivotTables and two charts</h2>
-  <ul>
-    <li><strong>PivotTable 1.</strong> Sum base operating cash after debt by quarter and financing option. <strong>PivotTable 2.</strong> Sum the base and downside month-end flags by option. Use the 24-row model table for both. Turn off grand totals and refresh after source changes.</li>
-    <li><strong>Charts.</strong> Plot downside cash for both options and the cash floor on one line chart. Include the immediate post-purchase balance, then Months 1–12. Build a second chart from PivotTable 1 to compare base operating cash after debt across quarters and options. Label both charts clearly.</li>
-  </ul>
+  <h2 id="step-5">Build two PivotTables and two charts</h2>
+  <ol start="23">
+    <li><strong>Build PivotTable 1 from <code>HarborsideModel</code>.</strong> Place it on a new sheet named <strong>PivotTables</strong>. Put quarter in Rows, financing option in Columns, and base operating cash after debt in Values. Summarize the cash amounts by Sum.</li>
+    <li><strong>Build PivotTable 2 from <code>HarborsideModel</code>.</strong> Place it below PivotTable 1 on <strong>PivotTables</strong>. Put financing option in Rows. In Values, use Sum for the base and downside month-end flags separately.</li>
+    <li><strong>Turn off grand totals for both PivotTables.</strong> On <strong>PivotTables</strong>, turn off row and column grand totals for each PivotTable. Refresh both after source-data changes.</li>
+    <li><strong>Create a downside cash line chart on Summary.</strong> Plot both financing options and the Cash floor. Start at the purchase-day balance, then show Months 1–12.</li>
+    <li><strong>Create the quarterly cash flow chart from PivotTable 1.</strong> Place it beside the tables on <strong>PivotTables</strong>. Compare base operating cash after debt by quarter and option. Give both charts clear titles, units, and series labels.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-6">
-  <h2 id="step-6">6. Verify the work</h2>
-  <ul>
-    <li>Independently calculate cash immediately after purchase under the partial loan. Record the source values, arithmetic, workbook result, and difference.</li>
-    <li>Predict the effect on Month 12 downside cash under the partial loan if the monthly reduction rises by $500. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original assumption.</li>
-    <li>Use <code>SUMIFS</code> to total base operating cash after debt for <strong>Q1 under Pay cash</strong>. Use <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
-    <li>For each option and scenario, use <code>SUM</code> to add the 12 month-end flags. Reconcile that total with a <code>COUNTIFS</code> count of the month-end balances below the floor for the same option and scenario. Record and explain any difference.</li>
-  </ul>
+  <h2 id="step-6">Verify the work on Checks</h2>
+  <p>Start with <a href="#source-reconciliation">Source reconciliation from step 7</a> and <a href="#month-matches">Month matches from step 10</a> on your Checks sheet. Add the sections below as you verify the model.</p>
+  <ol start="28">
+    <li><strong>Spot-check purchase-day cash under Partial loan.</strong> On <strong>Checks</strong>, add a <strong>Spot-check</strong> section. Recalculate purchase-day cash from <strong>Assumptions</strong> and record the source values, your arithmetic, the model result, and the difference.</li>
+    <li><strong>Predict and test a cash-flow change.</strong> Add a <strong>Cash-flow test</strong> section on <strong>Checks</strong>. Record the original downside reduction and Month 12 downside balance under Partial loan. Predict the effect of raising the monthly reduction by <strong>$500</strong>. Temporarily change the reduction on <strong>Assumptions</strong> and record the new input and observed balance.</li>
+    <li><strong>Restore the original monthly reduction.</strong> Restore it on <strong>Assumptions</strong>. Confirm that Month 12 downside cash returns to its original result and record that confirmation under <strong>Cash-flow test</strong> on <strong>Checks</strong>. Refresh both PivotTables.</li>
+    <li><strong>Check the Q1 Pay cash total.</strong> On <strong>Checks</strong>, add a <strong>PivotTable checks</strong> section. Use <code>SUMIFS</code> for the total base operating cash after debt and <code>COUNTIFS</code> for the number of contributing rows. Record both results, the PivotTable 1 total, and the difference between the totals.</li>
+    <li><strong>Reconcile the cash-floor flags.</strong> In <strong>PivotTable checks</strong> on <strong>Checks</strong>, add a row for each option and scenario. Use <code>SUM</code> to add the 12 flags and <code>COUNTIFS</code> to independently count the month-end breaches. Record both results and explain any difference.</li>
+  </ol>
+  <figure class="worksheet-layout" id="checks-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-b-checks-layout.png" aria-label="Open the full-size blank Checks layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-b-checks-layout.png" width="1240" height="1834" alt="Blank Checks worksheet with sections for source reconciliation, month matches, the purchase-day cash spot-check, the original, test, and restored cash-flow inputs, and PivotTable checks for the Q1 total and cash-floor flags.">
+    </a>
+    <figcaption>Blank Checks worksheet layout after step 32</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="step-7">
-  <h2 id="step-7">7. Format, recommend, and submit</h2>
-  <ul>
-    <li>Choose your own layout and visual style. Make headings readable, distinguish inputs from calculations, format payments with cents and balances in whole dollars, and use conditional formatting for negative cash-floor headroom.</li>
-    <li>Submit your completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to hospital leadership. Recommend an option, cite two or more workbook results, quantify cash-floor headroom or shortfall, and explain what would make you reconsider. Include the memo on a labeled tab or in a separate file.</li>
-  </ul>
+  <h2 id="step-7">Format, recommend, and submit</h2>
+  <ol start="33">
+    <li><strong>Format the workbook for hospital leadership.</strong> Make headings and columns readable and distinguish inputs from calculations. Show payments with cents and cash balances in whole dollars. On <strong>Summary</strong>, use conditional formatting to flag negative cash-floor headroom.</li>
+    <li><strong>Write a recommendation memo of up to one page.</strong> Put the memo on a labeled workbook tab or in a separate file. Recommend one option, cite at least two workbook results, quantify cash-floor headroom or shortfall, and state what would make you reconsider.</li>
+    <li><strong>Upload your Excel workbook to Canvas and hand in a printed memo.</strong> Upload the completed Excel workbook to the Canvas assignment. Print your recommendation memo and give it to Prof. Evitts during the final exam on December 17.</li>
+  </ol>
 </section>
 </main>
 </body>

@@ -14,21 +14,26 @@
   h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
   h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
   p { margin:.35rem 0 .65rem; }
-  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
-  li + li { margin-top:.3rem; }
+  ol { margin:.35rem 0 .7rem; padding-left:1.75rem; }
+  li + li { margin-top:.45rem; }
+  li::marker { color:var(--steel); font-weight:700; }
   a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
   .course { font-size:.85rem; font-weight:750; }
   .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  .worksheet-layout { max-width:37.5rem; margin:.65rem 0 .85rem; break-inside:avoid; }
+  .worksheet-layout img { display:block; width:100%; height:auto; border:1px solid #c4d0ce; border-radius:.25rem; }
+  .worksheet-layout figcaption { margin-top:.3rem; font-size:.875rem; color:var(--steel); }
   code { font-size:.92em; }
   @page { size:letter; margin:.55in; }
   @media print {
-    body { background:white; font-size:9.75pt; line-height:1.24; }
+    body { background:white; font-size:10.5pt; line-height:1.27; }
     main { width:100%; padding:0; }
     h1 { font-size:25pt; }
-    h2 { margin:.8rem 0 .3rem; font-size:13.5pt; break-after:avoid; }
+    h2 { font-size:14pt; break-after:avoid; }
     p { margin:.25rem 0 .5rem; }
     .download { display:none; }
-    .page-two { break-before:page; }
+    .worksheet-layout { max-width:4.25in; }
+    li { break-inside:avoid; }
   }
 </style>
 </head>
@@ -43,58 +48,99 @@
 </header>
 
 <section aria-labelledby="step-1">
-  <h2 id="step-1">1. Set up the workbook</h2>
-  <p>Save a working copy. Preserve <strong>Proposed Allocations</strong> and <strong>Market Data</strong>, and link to <strong>Assumptions</strong>. Create your own sheets, headings, and layout for cleaned data, modeling, the decision summary, verification, and PivotTables. Returns and percentage limits appear as decimals in the source.</p>
+  <h2 id="step-1">Set up your working file</h2>
+  <ol>
+    <li><strong>Save a working copy of the workbook.</strong> Keep the downloaded file as your backup.</li>
+    <li><strong>Duplicate the entire Proposed Allocations worksheet.</strong> On Windows, right-click its tab, choose <strong>Move or Copy</strong>, check <strong>Create a copy</strong>, and click <strong>OK</strong>. On Mac, hold <strong>Option</strong> while dragging the tab along the tab bar. Release the mouse before letting go of <strong>Option</strong>. Name the copy <strong>Portfolio Working</strong> and keep <strong>Proposed Allocations</strong> intact.</li>
+    <li><strong>Create and name the Excel Table.</strong> On <strong>Portfolio Working</strong>, select the allocation records and headers. Insert a table and confirm that it has headers. Click inside the table and enter <code>MeridianHoldings</code> in the <strong>Table Name</strong> field on the <strong>Table</strong> tab (Mac) or <strong>Table Design</strong> tab (Windows).</li>
+    <li><strong>Create two blank worksheets.</strong> Use the <strong>+</strong> beside the sheet tabs to add <strong>Summary</strong> and <strong>Checks</strong>. Leave both blank for now. You’ll use Checks in step 8 and Summary in step 15.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-2">
-  <h2 id="step-2">2. Clean and match the records</h2>
-  <ul>
-    <li>Normalize holding IDs with <code>TRIM</code> and <code>UPPER</code>. Use <code>XLOOKUP</code> to retrieve each holding name, asset class, and both scenario return rates from Market Data. Flag any unmatched IDs.</li>
-    <li>On Checks, use <code>COUNTA</code> for holding IDs and <code>COUNT</code> for numeric fields. Count IDs and allocations in Proposed Allocations and the matched rows. Count base and downside return rates separately in Market Data and in the matched rows. Compare each numeric count with the ID count for the same rows and explain any difference.</li>
-    <li>Record source, matched, and unmatched counts. Use <code>COUNTIFS</code> to verify each holding appears once per option. The same holding can appear in both mixes. Check that each mix allocates the full amount and put the 24 matched rows in one Excel Table.</li>
-  </ul>
+  <h2 id="step-2">Clean and match the records</h2>
+  <ol start="5">
+    <li><strong>Clean the holding IDs.</strong> In <code>MeridianHoldings</code> on <strong>Portfolio Working</strong>, add a <strong>Clean holding ID</strong> column. Use <code>TRIM</code> and <code>UPPER</code> to make the IDs consistent.</li>
+    <li><strong>Match each cleaned ID to Market Data.</strong> In <code>MeridianHoldings</code>, add <strong>Holding</strong>, <strong>Asset class</strong>, <strong>Base return rate</strong>, and <strong>Downside return rate</strong> columns. Use <code>XLOOKUP</code> to bring in the market data. Flag and investigate unmatched IDs.</li>
+    <li><strong>Flag repeated holdings within each mix.</strong> Add a <strong>Copies in mix</strong> column to <code>MeridianHoldings</code>. Use <code>COUNTIFS</code> to check how many times each holding appears within its own mix. A holding may appear in both mixes.</li>
+    <li id="allocation-and-return-checks"><strong>Start Allocation and return data checks on Checks.</strong> Add the headings <strong>Data set</strong>, <strong>Check</strong>, <strong>Count</strong>, and <strong>Notes</strong>. For Proposed Allocations and the matched rows, use one row for the ID count with <code>COUNTA</code> and one for the numeric allocation count with <code>COUNT</code>. Record the unmatched count and explain any differences in Notes.
+      <p>See the <a href="#checks-layout">blank Checks worksheet format</a> under <strong>Verify the work on Checks</strong>.</p>
+    </li>
+    <li><strong>Check return data on Checks.</strong> Continue under the same headings. For Market Data and the matched rows, use <code>COUNTA</code> for IDs and <code>COUNT</code> for each return column separately. Compare each numeric count with the ID count for the same data set and explain any difference.</li>
+    <li id="allocation-totals"><strong>Confirm the full allocations.</strong> On <strong>Checks</strong>, add an <strong>Allocation totals</strong> section. Use <code>SUMIFS</code> to total the allocations for each mix and compare each total with <strong>Amount to invest</strong> on <strong>Assumptions</strong>. Keep all 24 matched allocation rows in <code>MeridianHoldings</code> for your model and both PivotTables.
+      <p>See the <a href="#checks-layout">blank Checks worksheet format</a> under <strong>Verify the work on Checks</strong>.</p>
+    </li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-3">
-  <h2 id="step-3">3. Model returns and concentration</h2>
-  <ul>
-    <li>Calculate each holding’s weight as allocated dollars divided by the investment amount. For each scenario, calculate dollar return as allocation times the scenario rate and ending value as allocation plus dollar return. Calculate the contribution to portfolio return as weight times the scenario rate.</li>
-    <li><strong>Practice example.</strong> A $5,000 holding in a $50,000 mix weighs 10%. A −4% return produces a $200 loss and contributes −0.4 percentage points to portfolio return.</li>
-    <li>Apply the supplied one-year scenario returns to both mixes. They include income. Assume no fees, taxes, trades, or rebalancing. Keep the signs on dollar and percentage return contributions, and use the supplied asset classifications.</li>
-  </ul>
+  <h2 id="step-3">Model returns and concentration</h2>
+  <p>Use the supplied one-year return rates and asset classifications for both mixes. The returns include income. Returns and percentage limits appear as decimals in the source. Assume no fees, taxes, trades, or rebalancing.</p>
+  <ol start="11">
+    <li><strong>Calculate each holding’s portfolio weight.</strong> Add a <strong>Portfolio weight</strong> column to <code>MeridianHoldings</code>. Divide its allocated dollars by the amount to invest.</li>
+    <li><strong>Calculate base and downside dollar returns.</strong> Add a <strong>Dollar return</strong> column for each scenario in <code>MeridianHoldings</code>. Multiply each allocation by the corresponding scenario return rate and keep the sign of each result.</li>
+    <li><strong>Calculate each holding’s ending value.</strong> Add an <strong>Ending value</strong> column for each scenario in <code>MeridianHoldings</code>. Add each holding’s dollar return to its starting allocation.</li>
+    <li><strong>Calculate each holding’s contribution to portfolio return.</strong> Add a <strong>Return contribution</strong> column for each scenario in <code>MeridianHoldings</code>. Multiply each holding’s weight by its scenario return rate and keep the sign of each result.</li>
+  </ol>
+  <p class="example"><strong>Practice example.</strong> A $5,000 holding in a $50,000 mix weighs 10%. A −4% return produces a $200 loss and contributes −0.4 percentage points to portfolio return.</p>
 </section>
 
-<section class="page-two" aria-labelledby="step-4">
-  <h2 id="step-4">4. Build the decision summary</h2>
-  <p>Show each mix’s total allocation, base and downside dollar and percentage returns, and largest asset-class weight. Use <code>SUMIFS</code> to total weight by mix and asset class, and <code>MAX</code> to find the largest class weight. Calculate concentration headroom as the class limit minus that weight. Calculate downside headroom as the signed scenario return minus the negative return floor. A −9% return against a −8% floor is a 1-percentage-point shortfall.</p>
+<section aria-labelledby="step-4">
+  <h2 id="step-4">Build the decision summary</h2>
+  <ol start="15">
+    <li><strong>Start the mix comparison on Summary.</strong> Add the column headings <strong>Measure</strong>, <strong>Growth mix</strong>, and <strong>Balanced mix</strong>. Add rows for <strong>Total allocation</strong>, <strong>Base return ($)</strong>, <strong>Base return (%)</strong>, <strong>Downside return ($)</strong>, and <strong>Downside return (%)</strong>. Use <code>SUMIFS</code> to total allocations, dollar returns, and percentage contributions separately for each mix and scenario as applicable.
+      <p>See the <a href="#summary-layout">blank Summary worksheet format</a> below.</p>
+    </li>
+    <li><strong>Total the weights by mix and asset class.</strong> On <strong>Summary</strong>, list the asset classes below the comparison and keep the two mix columns. Use <code>SUMIFS</code> for each class weight. Use <code>MAX</code> to find each mix’s largest class weight and report it in a <strong>Largest asset-class weight</strong> row in the comparison above.
+      <figure class="worksheet-layout" id="summary-layout">
+        <a href="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" aria-label="Open the full-size blank Summary layout">
+          <img src="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" width="1240" height="858" alt="Blank Summary with Measure, Growth mix, and Balanced mix columns. It shows total allocation, dollar and percentage returns for both scenarios, largest asset-class weight, and a separate asset-class weight comparison.">
+        </a>
+        <figcaption>Blank Summary worksheet layout after step 16</figcaption>
+      </figure>
+    </li>
+    <li><strong>Calculate concentration headroom.</strong> Add a <strong>Concentration headroom</strong> row to the comparison on <strong>Summary</strong>. Subtract each mix’s largest asset-class weight from the concentration limit on <strong>Assumptions</strong>.</li>
+    <li><strong>Calculate downside headroom.</strong> Add a <strong>Downside headroom</strong> row to the comparison on <strong>Summary</strong>. Use the negative of the maximum modeled loss on <strong>Assumptions</strong> as the return floor. Subtract that floor from each mix’s signed downside return. A −9% return against a −8% floor is a 1-percentage-point shortfall.</li>
+  </ol>
   <p><strong>Optional extra credit.</strong> On Summary, use <code>IF</code> with <code>AND</code> to display “Meets both limits” when both headroom values are zero or positive, and “Breaches a limit” otherwise. Show the formula-driven status and both headroom values for each mix. Extra credit is scored separately from the 100-point shared rubric.</p>
 </section>
 
 <section aria-labelledby="step-5">
-  <h2 id="step-5">5. Build two PivotTables and two charts</h2>
-  <ul>
-    <li><strong>PivotTable 1.</strong> Sum portfolio weight by asset class and mix. <strong>PivotTable 2.</strong> Sum downside dollar return by asset class and mix. Interpret the largest loss contributors and any offsets. Use the same model table for both, turn off grand totals, and refresh after changes.</li>
-    <li><strong>Charts.</strong> Compare the largest asset-class weight and modeled downside loss for both mixes against their respective limits. Show loss magnitude as positive, or zero if there is a gain. Build a second chart from PivotTable 1 to compare class weights across the two mixes. Label titles, units, and series clearly.</li>
-  </ul>
+  <h2 id="step-5">Build two PivotTables and two charts</h2>
+  <ol start="19">
+    <li><strong>Build PivotTable 1 from <code>MeridianHoldings</code>.</strong> Place it on a new sheet named <strong>PivotTables</strong>. Put asset class in Rows, mix in Columns, and portfolio weight in Values. Summarize the weights by Sum.</li>
+    <li><strong>Build PivotTable 2 from <code>MeridianHoldings</code>.</strong> Place it below PivotTable 1 on <strong>PivotTables</strong>. Put asset class in Rows, mix in Columns, and downside dollar return in Values. Summarize the returns by Sum. Note beside the table which asset classes contribute most to losses and which offset losses.</li>
+    <li><strong>Turn off grand totals for both PivotTables.</strong> On <strong>PivotTables</strong>, turn off row and column grand totals for each PivotTable. Refresh both after source-data changes.</li>
+    <li><strong>Create the client limits chart on Summary.</strong> Compare each mix’s largest asset-class weight and modeled downside loss against their respective limits. Use <code>MAX</code> to display the loss as a positive amount or zero when there is a gain.</li>
+    <li><strong>Create the asset allocation chart from PivotTable 1.</strong> Place it beside the tables on <strong>PivotTables</strong>. Compare asset-class weights for both mixes. Give both charts clear titles, units, and series labels.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="step-6">
-  <h2 id="step-6">6. Verify the work</h2>
-  <ul>
-    <li>Independently calculate the Broad market ETF’s downside dollar return in the Growth mix. Record the source allocation and rate, arithmetic, workbook result, and difference.</li>
-    <li>Predict the change in Growth mix downside dollar return if the ETF’s downside rate falls by <strong>4 percentage points</strong>. Apply the change, recalculate, record the original input, test input, prediction, and result, then restore the original rate.</li>
-    <li>Use <code>SUMIFS</code> to total <strong>Equity weight in the Growth mix</strong> and <code>COUNTIFS</code> to count the contributing records. Compare the sum with the matching PivotTable 1 value.</li>
-    <li>For each mix, use <code>SUM</code> to add its asset-class weights. Compare the result with the expected total of 100%. Record and explain any difference beyond rounding.</li>
-  </ul>
+  <h2 id="step-6">Verify the work on Checks</h2>
+  <p>Start with the <a href="#allocation-and-return-checks">allocation and return data checks from steps 8 and 9</a> and the <a href="#allocation-totals">Allocation totals from step 10</a> on your Checks sheet. Add the sections below as you verify the model.</p>
+  <ol start="24">
+    <li><strong>Spot-check the Broad market ETF’s downside dollar return in the Growth mix.</strong> On <strong>Checks</strong>, add a <strong>Spot-check</strong> section. Find the allocation in <strong>Proposed Allocations</strong> and the downside rate in <strong>Market Data</strong>. Record those values, show your multiplication, and record the model result and the difference.</li>
+    <li><strong>Predict and test a return change.</strong> Add a <strong>Return test</strong> section on <strong>Checks</strong>. Record the original ETF downside rate and Growth mix downside dollar return. Predict the effect of reducing the rate by <strong>4 percentage points</strong>. Temporarily change the rate on <strong>Market Data</strong> and record the test input and observed result.</li>
+    <li><strong>Restore the original downside rate.</strong> Restore it on <strong>Market Data</strong>. Confirm the Growth mix result returns to its original value and record that confirmation under <strong>Return test</strong> on <strong>Checks</strong>. Refresh both PivotTables.</li>
+    <li><strong>Check the Growth mix Equity weight.</strong> On <strong>Checks</strong>, add a <strong>PivotTable checks</strong> section. Use <code>SUMIFS</code> to total the weight and <code>COUNTIFS</code> to count the contributing rows. Record both results, the matching PivotTable 1 value, and the difference between the totals.</li>
+    <li><strong>Reconcile the total portfolio weights.</strong> In <strong>PivotTable checks</strong> on <strong>Checks</strong>, add a row for each mix. Use <code>SUM</code> to add its asset-class weights from <strong>Summary</strong>. Record each total and explain any difference from 100% beyond rounding.</li>
+  </ol>
+  <figure class="worksheet-layout" id="checks-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-c-checks-layout.png" aria-label="Open the full-size blank Checks layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-c-checks-layout.png" width="1240" height="2114" alt="Blank Checks worksheet with sections for allocation and return data counts, totals by mix, the Broad market ETF spot-check, the original, test, and restored downside rates, and PivotTable checks for Growth mix Equity weight and total weights.">
+    </a>
+    <figcaption>Blank Checks worksheet layout after step 28</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="step-7">
-  <h2 id="step-7">7. Format, recommend, and submit</h2>
-  <ul>
-    <li>Choose your layout and visual style. Make headings readable and distinguish inputs from calculations. Format dollars as currency and weights and returns as percentages. Label headroom differences in percentage points and flag negative headroom with conditional formatting.</li>
-    <li>Submit your completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to the client. Recommend a mix, cite two or more workbook results, quantify headroom or shortfall on the most important limit, and say what would make you reconsider. Include the memo on a labeled tab or in a separate file.</li>
-  </ul>
+  <h2 id="step-7">Format, recommend, and submit</h2>
+  <ol start="29">
+    <li><strong>Format the workbook for the client.</strong> Make headings and columns readable and distinguish inputs from calculations. Format dollars as currency, weights and returns as percentages, and headroom as percentage-point differences. On <strong>Summary</strong>, use conditional formatting to flag negative headroom.</li>
+    <li><strong>Write a recommendation memo of up to one page.</strong> Put the memo on a labeled workbook tab or in a separate file. Recommend one mix, cite at least two workbook results, quantify headroom or shortfall on the most important limit, and state what would make you reconsider.</li>
+    <li><strong>Upload your Excel workbook to Canvas and hand in a printed memo.</strong> Upload the completed Excel workbook to the Canvas assignment. Print your recommendation memo and give it to Prof. Evitts during the final exam on December 17.</li>
+  </ol>
 </section>
 </main>
 </body>

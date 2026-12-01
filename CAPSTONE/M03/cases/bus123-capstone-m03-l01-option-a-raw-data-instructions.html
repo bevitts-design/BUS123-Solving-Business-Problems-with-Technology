@@ -14,11 +14,15 @@
   h1 { font-size:clamp(2rem,5vw,3.1rem); margin:.25rem 0; }
   h2 { color:var(--steel); margin:1.15rem 0 .35rem; font-size:1.35rem; }
   p { margin:.35rem 0 .65rem; }
-  ul { margin:.35rem 0 .7rem; padding-left:1.35rem; }
-  li + li { margin-top:.3rem; }
+  ol { margin:.35rem 0 .7rem; padding-left:1.75rem; }
+  li + li { margin-top:.45rem; }
+  li::marker { color:var(--steel); font-weight:700; }
   a { color:var(--steel); font-weight:700; text-underline-offset:.18em; }
   .course { font-size:.85rem; font-weight:750; }
   .example { padding:.6rem .75rem; background:var(--wash); border-left:3px solid var(--sage); }
+  .worksheet-layout { max-width:37.5rem; margin:.65rem 0 .85rem; break-inside:avoid; }
+  .worksheet-layout img { display:block; width:100%; height:auto; border:1px solid #c4d0ce; border-radius:.25rem; }
+  .worksheet-layout figcaption { margin-top:.3rem; font-size:.875rem; color:var(--steel); }
   code { font-size:.92em; }
   @page { size:letter; margin:.55in; }
   @media print {
@@ -28,7 +32,8 @@
     h2 { font-size:14pt; break-after:avoid; }
     p { margin:.25rem 0 .5rem; }
     .download { display:none; }
-    #compare { break-before:page; }
+    .worksheet-layout { max-width:4.25in; }
+    li { break-inside:avoid; }
   }
 </style>
 </head>
@@ -43,59 +48,95 @@
 </header>
 
 <section aria-labelledby="setup">
-  <h2 id="setup">1. Set up the workbook</h2>
-  <p>Save a working copy. Keep the original <strong>Order Export</strong> and <strong>Product Catalog</strong> intact, and link your model to the values on <strong>Assumptions</strong>. Create your own worksheets, headings, tables, and calculation layout. Make it easy to locate the cleaned data, model, decision summary, checks, and PivotTables.</p>
+  <h2 id="setup">Set up your working file</h2>
+  <ol>
+    <li><strong>Save a working copy of the workbook.</strong> Keep the downloaded file as your backup.</li>
+    <li><strong>Duplicate the entire Order Export worksheet.</strong> On Windows, right-click the <strong>Order Export</strong> tab, choose <strong>Move or Copy</strong>, check <strong>Create a copy</strong>, and click <strong>OK</strong>. On Mac, hold <strong>Option</strong> and drag the tab along the tab bar. Release the mouse before letting go of <strong>Option</strong>. Rename the new tab <strong>Order Working</strong>. Leave the original tab intact. The copy still has the original quantity values and types.</li>
+    <li><strong>Convert the copied quantities to numbers.</strong> On <strong>Order Working</strong>, add an <strong>Order units</strong> column beside <strong>Order units as received</strong>. Use <code>TRIM</code> to remove extra spaces and <code>VALUE</code> to convert the cleaned quantities to numbers. Fill the formula down and use the new numeric column in your model.</li>
+    <li><strong>Create and name the Excel Table.</strong> On <strong>Order Working</strong>, select the data, including the new quantity column and the header row. Insert a table and confirm that it has headers. Click inside the table and enter <code>TidalOrders</code> in the <strong>Table Name</strong> field on the <strong>Table</strong> tab (Mac) or <strong>Table Design</strong> tab (Windows).</li>
+    <li><strong>Create two blank worksheets.</strong> Use the <strong>+</strong> beside the sheet tabs to add two sheets. Name the first <strong>Summary</strong> and the second <strong>Checks</strong>. Leave both blank for now. You’ll use Checks in step 8 and Summary in step 18.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="clean">
-  <h2 id="clean">2. Clean and match the records</h2>
-  <ul>
-    <li>Use <code>COUNTIFS</code> to flag repeated order-line IDs. Keep one copy of each ID in the analysis and record which repeats you excluded. The export covers both orders, so the same SKU can legitimately appear once per order.</li>
-    <li>Remove extra spaces from order labels and SKUs. Normalize SKU case and convert quantities stored as text into numbers. <code>TRIM</code>, <code>UPPER</code>, and <code>VALUE</code> can help.</li>
-    <li>On Checks, use <code>COUNTA</code> for order-line IDs and <code>COUNT</code> for numeric quantities. Record both counts for the raw export and the kept, cleaned rows. Explain differences caused by text quantities and duplicate exclusions.</li>
-    <li>Use <code>XLOOKUP</code> with the cleaned SKU to bring in the product, category, expected customer demand, unit price, and unit cost from Product Catalog. Flag unmatched SKUs before modeling them.</li>
-    <li>Reconcile raw rows, kept rows, extra copies excluded, and unmatched IDs. Put one cleaned row per order-line ID in an Excel Table. Use that table, with your calculated columns, as the source for both PivotTables.</li>
-  </ul>
+  <h2 id="clean">Clean and match the records</h2>
+  <ol start="6">
+    <li><strong>Clean the order labels and SKUs.</strong> In <code>TidalOrders</code>, add <strong>Order</strong> and <strong>Clean SKU</strong> columns. Use <code>TRIM</code> to clean the order labels. Use <code>TRIM</code> and <code>UPPER</code> to make the SKUs consistent.</li>
+    <li><strong>Add a Source copies column to TidalOrders.</strong> On <strong>Order Working</strong>, add <strong>Source copies</strong> as the next column in the table. Use <code>COUNTIFS</code> to count how many times each order-line ID appears in the original export. Fill the formula down. A result above 1 flags a repeat. The same SKU can legitimately appear in both orders.</li>
+    <li id="duplicate-log"><strong>Build the Duplicate log on Checks.</strong> Look for order lines flagged in the <strong>Source copies</strong> column you built in step 7. Under <strong>Order-line ID</strong> and <strong>Extra copies excluded</strong>, enter one row per flagged ID. Record how many copies you will remove by keeping the first occurrence and excluding the rest. Then remove the extra rows from <code>TidalOrders</code>.
+      <p>See the <a href="#checks-layout">blank Checks worksheet format</a> under <strong>Verify the work on Checks</strong>.</p>
+    </li>
+    <li><strong>Match each cleaned SKU to Product Catalog.</strong> In <code>TidalOrders</code>, add columns for <strong>Product</strong>, <strong>Category</strong>, <strong>Expected customer demand</strong>, <strong>Unit price</strong>, and <strong>Unit cost</strong>. Use <code>XLOOKUP</code> to bring in the catalog details. Flag and investigate any unmatched SKU before using it in your model.</li>
+    <li id="source-reconciliation"><strong>Build Source reconciliation on Checks.</strong> Below the Duplicate log, add the headings <strong>Measure</strong>, <strong>Original export</strong>, <strong>Cleaned table</strong>, and <strong>Notes</strong>. Compare the untouched <strong>Order Export</strong> with <code>TidalOrders</code> after removing duplicates and matching SKUs. Use <code>COUNTA</code> for order-line IDs and <code>COUNT</code> for numeric quantities. Record any unmatched SKUs from step 9. In the <strong>Row reconciliation</strong> row, check that the original row count equals the kept row count plus the exclusions recorded in the Duplicate log. Explain any differences in Notes.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="model">
-  <h2 id="model">3. Model normal and downside demand</h2>
+  <h2 id="model">Model normal and downside demand</h2>
+  <p>Build the model in <code>TidalOrders</code> on Order Working. Assume zero beginning inventory, the same selling prices and unit costs in both scenarios, and no salvage revenue or write-off during the eight weeks.</p>
+  <ol start="11">
+    <li><strong>Calculate cash committed.</strong> Add a <strong>Cash committed</strong> column to <code>TidalOrders</code>. Use a formula to multiply the full order quantity by unit cost for each order line.</li>
+    <li><strong>Identify normal demand in TidalOrders.</strong> The <strong>Expected customer demand</strong> column from step 9 is your normal-demand forecast. Use that column for the normal scenario.</li>
+    <li><strong>Calculate downside demand.</strong> Add a <strong>Downside demand</strong> column to <code>TidalOrders</code>. Multiply normal demand by the downside share on <strong>Assumptions</strong> and use <code>ROUNDDOWN</code> to report whole units.</li>
+    <li><strong>Calculate projected units sold.</strong> Add a <strong>Projected units sold</strong> column for each scenario in <code>TidalOrders</code>. Use <code>MIN</code> to limit sales to available stock when demand exceeds supply.</li>
+    <li><strong>Calculate revenue, cost of goods sold, and gross profit.</strong> In <code>TidalOrders</code>, add a column for each measure in each scenario. Multiply projected units sold by selling price for revenue and by unit cost for cost of goods sold. Subtract cost of goods sold from revenue to find gross profit.</li>
+    <li><strong>Calculate ending inventory at cost.</strong> Add an <strong>Ending inventory at cost</strong> column for each scenario in <code>TidalOrders</code>. Subtract projected sales from the order quantity and value the units left at unit cost.</li>
+    <li><strong>Calculate unmet demand.</strong> Add an <strong>Unmet units</strong> column for each scenario in <code>TidalOrders</code>. Find the difference between demand and projected sales and use <code>MAX</code> to keep the result at or above zero.</li>
+  </ol>
   <p class="example"><strong>Practice example.</strong> If you order 100 units and customers want 120, projected units sold are 100 and unmet demand is 20. With demand at 80%, customers want 96, projected units sold are 96, and 4 units remain. This example uses separate numbers from the case.</p>
-  <ul>
-    <li>Start with zero inventory. Use the expected customer demand from the catalog for the normal scenario. For each product, multiply demand by the downside assumption and use <code>ROUNDDOWN</code> with zero decimal places. Then use <code>MIN</code> to cap projected units sold at available stock.</li>
-    <li>For each order line, calculate cash committed on the full order. For each scenario, calculate projected units sold, sales revenue, cost of goods sold, gross profit, ending inventory at cost, and unmet demand. Use cost for units sold in cost of goods sold. Use <code>MAX</code> to keep unmet demand at or above zero.</li>
-    <li>Use the same selling prices and unit costs in both scenarios. Assume no salvage revenue or write-off during the eight-week period.</li>
-  </ul>
 </section>
 
 <section aria-labelledby="compare">
-  <h2 id="compare">4. Build the decision summary</h2>
-  <p>Compare the lean and bulk orders. Show total cash committed and budget headroom, plus revenue, gross profit, gross margin, ending inventory at cost, unmet units, and the number of products with unmet demand for each scenario. Calculate gross margin from total gross profit divided by total revenue. Use <code>SUMIFS</code> for totals by order and <code>COUNTIFS</code> for counts by order and condition.</p>
+  <h2 id="compare">Build the decision summary</h2>
+  <ol start="18">
+    <li><strong>Start the comparison on Summary.</strong> Use <strong>Measure</strong>, <strong>Lean order</strong>, and <strong>Bulk order</strong> as column headings. Add rows for <strong>Cash committed</strong> and <strong>Budget headroom</strong>. Use <code>SUMIFS</code> to total cash committed for each order, then subtract each total from the <strong>Inventory cash budget</strong> on Assumptions.</li>
+    <li><strong>Total the results for each order and scenario.</strong> On <strong>Summary</strong>, add separate sections for <strong>Normal demand</strong> and <strong>Downside demand</strong> below the budget comparison. In each section, keep the lean and bulk orders side by side and use <code>SUMIFS</code> to total revenue, gross profit, ending inventory at cost, and unmet units.
+      <figure class="worksheet-layout">
+        <img src="../assets/bus123-capstone-m03-l01-option-a-summary-layout.png" width="1200" height="1124" alt="Blank Summary with Measure, Lean order, and Bulk order columns. Cash committed and Budget headroom come first, followed by Normal demand and Downside demand. Each scenario lists Revenue, Gross profit, Ending inventory at cost, and Unmet units.">
+        <figcaption>Blank Summary layout after step 19</figcaption>
+      </figure>
+    </li>
+    <li><strong>Calculate gross margin for each order and scenario.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Gross margin</strong> row. Divide total gross profit by total revenue and format the result as a percentage.</li>
+    <li><strong>Count the products with unmet demand.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Products with unmet demand</strong> row. Use <code>COUNTIFS</code> to count the products with a shortage for each order.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="pivots">
-  <h2 id="pivots">5. Build two PivotTables and two charts</h2>
-  <ul>
-    <li><strong>PivotTable 1.</strong> Compare total cash committed by product category and order. Use category for rows, order for columns, and sum of cash committed for values.</li>
-    <li><strong>PivotTable 2.</strong> Use order for rows. Show total unmet demand units under normal demand and total ending inventory at cost under downside demand. Turn off grand totals in both PivotTables and refresh after any source changes.</li>
-    <li><strong>Charts.</strong> Chart gross profit under normal and downside demand for both orders. Build a second chart from PivotTable 1 comparing cash committed by category and order. Give both charts clear titles, units, and series labels.</li>
-  </ul>
+  <h2 id="pivots">Build two PivotTables and two charts</h2>
+  <ol start="22">
+    <li><strong>Build PivotTable 1 from <code>TidalOrders</code>.</strong> Place it on a new sheet named <strong>PivotTables</strong>. Put category in Rows, order in Columns, and cash committed in Values. Summarize cash committed by Sum.</li>
+    <li><strong>Build PivotTable 2 from <code>TidalOrders</code>.</strong> Place it below PivotTable 1 on <strong>PivotTables</strong>. Put order in Rows. In Values, use Sum for normal unmet units and downside ending inventory at cost.</li>
+    <li><strong>Turn off grand totals for both PivotTables.</strong> On <strong>PivotTables</strong>, turn off row and column grand totals for each PivotTable. Refresh both after source-data changes.</li>
+    <li><strong>Create the gross profit chart on Summary.</strong> Use the gross profit results on <strong>Summary</strong> to compare normal and downside gross profit for both orders.</li>
+    <li><strong>Create the cash committed chart from PivotTable 1.</strong> Place the chart beside the tables on <strong>PivotTables</strong>. Compare cash committed by product category and order. Give both charts clear titles, units, and series labels.</li>
+  </ol>
 </section>
 
 <section aria-labelledby="checks">
-  <h2 id="checks">6. Verify the work</h2>
-  <ul>
-    <li>Independently calculate cash committed for the <strong>lean-order Canvas tote</strong> using its order quantity from the export and unit cost from the catalog. Show the source values, arithmetic, model result, and difference.</li>
-    <li>Predict how many Canvas totes the lean order would sell if normal demand fell to <strong>140 units</strong>. Temporarily set the catalog demand to 140 in your working copy. Record the original demand and projected units sold, the test demand, your prediction, and the observed result. Restore the original demand.</li>
-    <li>Use <code>SUMIFS</code> to calculate cash committed for <strong>Accessories in the lean order</strong> and <code>COUNTIFS</code> to count the contributing rows. Compare the sum with the matching cell in PivotTable 1 and record the difference.</li>
-    <li>For each order, use <code>SUM</code> to add the category cash commitments shown in PivotTable 1. Compare that result with the order's cash commitment calculated directly from the model on Summary. Record and explain any difference.</li>
-  </ul>
+  <h2 id="checks">Verify the work on Checks</h2>
+  <p>Start with the <a href="#duplicate-log">Duplicate log from step 8</a> and the <a href="#source-reconciliation">Source reconciliation from step 10</a> on your Checks sheet. Add the sections below as you verify the model. The blank example shows the full sheet layout.</p>
+  <ol start="27">
+    <li><strong>Spot-check cash committed for the lean-order Canvas tote.</strong> On <strong>Checks</strong>, add a <strong>Spot-check</strong> section. Find the quantity in <strong>Order Export</strong> and unit cost in <strong>Product Catalog</strong>. Record those values, show your multiplication, and record the model result and the difference.</li>
+    <li><strong>Predict and test a demand change.</strong> Add a <strong>Demand test</strong> section on <strong>Checks</strong>. Record the original demand and projected normal sales for the lean-order Canvas tote. Predict sales at <strong>140 units</strong> of demand. Temporarily change the demand in <strong>Product Catalog</strong> in your working file and record what the model shows.</li>
+    <li><strong>Restore the original demand.</strong> Restore it on <strong>Product Catalog</strong>. Confirm projected sales return to the original result and record that confirmation under <strong>Demand test</strong> on <strong>Checks</strong>. Refresh both PivotTables.</li>
+    <li><strong>Check the lean-order Accessories total.</strong> On <strong>Checks</strong>, add a <strong>PivotTable checks</strong> section. Use <code>SUMIFS</code> to calculate cash committed and <code>COUNTIFS</code> to count contributing rows. Record both results, the matching PivotTable 1 total, and the difference between the totals.</li>
+    <li><strong>Reconcile cash committed for both orders.</strong> In <strong>PivotTable checks</strong> on <strong>Checks</strong>, add a row for each order. Use <code>SUM</code> to add its category commitments from PivotTable 1. Record that sum, the total on <strong>Summary</strong>, and the difference. Explain any discrepancy.</li>
+  </ol>
+  <figure class="worksheet-layout" id="checks-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-a-checks-layout.png" aria-label="Open the full-size blank Checks layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-a-checks-layout.png" width="1240" height="1724" alt="Blank Checks worksheet layout with sections for the duplicate log, source reconciliation, Canvas tote spot-check, the original, test, and restored demand, and PivotTable checks for lean-order Accessories and both order totals.">
+    </a>
+    <figcaption>Blank Checks worksheet layout after step 31</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="finish">
-  <h2 id="finish">7. Format, recommend, and submit</h2>
-  <p>Choose your own layout and visual style. Make headings and columns readable, use appropriate formats for dollars, percentages, and counts, and distinguish inputs from calculations. Use conditional formatting to flag negative budget headroom.</p>
-  <p>Submit the completed <strong>Excel workbook</strong> and a <strong>memo of up to one page</strong> to the owner. Recommend one order, cite at least two workbook results to explain the tradeoff, quantify headroom or shortfall against the inventory budget, and state what would make you reconsider. Put the memo on a labeled workbook tab or submit it separately.</p>
+  <h2 id="finish">Format, recommend, and submit</h2>
+  <ol start="32">
+    <li><strong>Format the workbook for the owner.</strong> Make headings and columns readable. Format dollars, percentages, and counts and distinguish inputs from calculations. On <strong>Summary</strong>, use conditional formatting to flag negative budget headroom.</li>
+    <li><strong>Write a recommendation memo of up to one page.</strong> Put the memo on a labeled workbook tab or in a separate file. Recommend one order, cite at least two workbook results to explain the tradeoff, quantify the budget headroom or shortfall, and state what would make you reconsider.</li>
+    <li><strong>Upload your Excel workbook to Canvas and hand in a printed memo.</strong> Upload the completed Excel workbook to the Canvas assignment. Print your recommendation memo and give it to Prof. Evitts during the final exam on December 17.</li>
+  </ol>
 </section>
 </main>
 </body>

@@ -95,12 +95,6 @@
       <p>See the <a href="#summary-layout">blank Summary worksheet format</a> below.</p>
     </li>
     <li><strong>Show year-end cash and count months below the floor.</strong> On <strong>Summary</strong>, add <strong>Base</strong> and <strong>Downside</strong> sections below the financing comparison. In each section, add rows for <strong>Month 12 cash</strong> and <strong>Month-ends below the floor</strong>. Use <code>SUM</code> to total the month-end flags for each option and scenario.
-      <figure class="worksheet-layout" id="summary-layout">
-        <a href="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" aria-label="Open the full-size blank Summary layout">
-          <img src="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" width="1240" height="894" alt="Blank Summary with Measure, Pay cash, and Partial loan columns. The financing comparison shows purchase-day cash, monthly payment, and total interest. Base and Downside each show Month 12 cash and month-ends below the floor.">
-        </a>
-        <figcaption>Blank Summary worksheet layout after step 19</figcaption>
-      </figure>
     </li>
     <li><strong>Find the minimum cash balance for each option and scenario.</strong> Add a <strong>Minimum cash balance</strong> row in each scenario section on <strong>Summary</strong>. Use <code>MIN</code> across all 13 balances, including purchase day. Note when any shortfall occurs.</li>
     <li><strong>Calculate downside headroom.</strong> Add a <strong>Cash-floor headroom</strong> row in the <strong>Downside</strong> section on <strong>Summary</strong>. Subtract the cash floor from the lowest downside balance for each option.</li>
@@ -116,6 +110,12 @@
     <li><strong>Standard deviation.</strong> Measure how spread out the values are. Use the population version because you are using all the modeled values for the option.</li>
   </ul>
   <p>Below the table, compare the two financing options using one statistic. Cite both values and explain what the difference tells you about Harborside’s ability to maintain cash above its floor.</p>
+  <figure class="worksheet-layout" id="summary-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" aria-label="Open the full-size blank Summary layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-b-summary-layout.png" width="1240" height="1330" alt="Blank Summary layout. Pay cash and Partial loan comparisons for financing, base and downside cash, and descriptive statistics for downside month-end cash balances. Both options have empty cells for Mean, Median, Mode, and Standard deviation.">
+    </a>
+    <figcaption>Blank Summary worksheet layout with descriptive statistics</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="step-5">

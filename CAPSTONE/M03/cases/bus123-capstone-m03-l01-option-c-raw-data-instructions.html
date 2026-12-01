@@ -94,12 +94,6 @@
       <p>See the <a href="#summary-layout">blank Summary worksheet format</a> below.</p>
     </li>
     <li><strong>Total the weights by mix and asset class.</strong> On <strong>Summary</strong>, list the asset classes below the comparison and keep the two mix columns. Use <code>SUMIFS</code> for each class weight. Use <code>MAX</code> to find each mix’s largest class weight and report it in a <strong>Largest asset-class weight</strong> row in the comparison above.
-      <figure class="worksheet-layout" id="summary-layout">
-        <a href="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" aria-label="Open the full-size blank Summary layout">
-          <img src="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" width="1240" height="858" alt="Blank Summary with Measure, Growth mix, and Balanced mix columns. It shows total allocation, dollar and percentage returns for both scenarios, largest asset-class weight, and a separate asset-class weight comparison.">
-        </a>
-        <figcaption>Blank Summary worksheet layout after step 16</figcaption>
-      </figure>
     </li>
     <li><strong>Calculate concentration headroom.</strong> Add a <strong>Concentration headroom</strong> row to the comparison on <strong>Summary</strong>. Subtract each mix’s largest asset-class weight from the concentration limit on <strong>Assumptions</strong>.</li>
     <li><strong>Calculate downside headroom.</strong> Add a <strong>Downside headroom</strong> row to the comparison on <strong>Summary</strong>. Use the negative of the maximum modeled loss on <strong>Assumptions</strong> as the return floor. Subtract that floor from each mix’s signed downside return. A −9% return against a −8% floor is a 1-percentage-point shortfall.</li>
@@ -115,6 +109,12 @@
     <li><strong>Standard deviation.</strong> Measure how spread out the values are. Use the population version because you are using all the modeled values for the option.</li>
   </ul>
   <p>Below the table, compare the two mixes using one statistic. Cite both values and explain what the difference tells you about how the modeled downturn affects individual holdings.</p>
+  <figure class="worksheet-layout" id="summary-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" aria-label="Open the full-size blank Summary layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-c-summary-layout.png" width="1240" height="1198" alt="Blank Summary layout. Growth mix and Balanced mix comparisons for returns, headroom, asset-class weights, and descriptive statistics for downside dollar return by holding. Both options have empty cells for Mean, Median, Mode, and Standard deviation.">
+    </a>
+    <figcaption>Blank Summary worksheet layout with descriptive statistics</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="step-5">

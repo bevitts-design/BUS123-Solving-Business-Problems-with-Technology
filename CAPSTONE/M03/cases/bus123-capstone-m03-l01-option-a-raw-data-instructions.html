@@ -91,10 +91,7 @@
   <ol start="18">
     <li><strong>Start the comparison on Summary.</strong> Use <strong>Measure</strong>, <strong>Lean order</strong>, and <strong>Bulk order</strong> as column headings. Add rows for <strong>Cash committed</strong> and <strong>Budget headroom</strong>. Use <code>SUMIFS</code> to total cash committed for each order, then subtract each total from the <strong>Inventory cash budget</strong> on Assumptions.</li>
     <li><strong>Total the results for each order and scenario.</strong> On <strong>Summary</strong>, add separate sections for <strong>Normal demand</strong> and <strong>Downside demand</strong> below the budget comparison. In each section, keep the lean and bulk orders side by side and use <code>SUMIFS</code> to total revenue, gross profit, ending inventory at cost, and unmet units.
-      <figure class="worksheet-layout">
-        <img src="../assets/bus123-capstone-m03-l01-option-a-summary-layout.png" width="1200" height="1124" alt="Blank Summary with Measure, Lean order, and Bulk order columns. Cash committed and Budget headroom come first, followed by Normal demand and Downside demand. Each scenario lists Revenue, Gross profit, Ending inventory at cost, and Unmet units.">
-        <figcaption>Blank Summary layout after step 19</figcaption>
-      </figure>
+      <p>See the <a href="#summary-layout">blank Summary worksheet format</a> below.</p>
     </li>
     <li><strong>Calculate gross margin for each order and scenario.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Gross margin</strong> row. Divide total gross profit by total revenue and format the result as a percentage.</li>
     <li><strong>Count the products with unmet demand.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Products with unmet demand</strong> row. Use <code>COUNTIFS</code> to count the products with a shortage for each order.</li>
@@ -109,6 +106,12 @@
     <li><strong>Standard deviation.</strong> Measure how spread out the values are. Use the population version because you are using all the modeled values for the option.</li>
   </ul>
   <p>Below the table, compare the two orders using one statistic. Cite both values and explain what the difference tells you about the risk of running short of stock.</p>
+  <figure class="worksheet-layout" id="summary-layout">
+    <a href="../assets/bus123-capstone-m03-l01-option-a-summary-layout.png" aria-label="Open the full-size blank Summary layout">
+      <img src="../assets/bus123-capstone-m03-l01-option-a-summary-layout.png" width="1240" height="1442" alt="Blank Summary layout. Lean order and Bulk order comparisons for budget, normal and downside demand, and descriptive statistics for normal-demand unmet units by product. Both options have empty cells for Mean, Median, Mode, and Standard deviation.">
+    </a>
+    <figcaption>Blank Summary worksheet layout with descriptive statistics</figcaption>
+  </figure>
 </section>
 
 <section aria-labelledby="pivots">

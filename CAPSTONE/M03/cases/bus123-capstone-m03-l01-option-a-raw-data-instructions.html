@@ -99,6 +99,16 @@
     <li><strong>Calculate gross margin for each order and scenario.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Gross margin</strong> row. Divide total gross profit by total revenue and format the result as a percentage.</li>
     <li><strong>Count the products with unmet demand.</strong> In each scenario section on <strong>Summary</strong>, add a <strong>Products with unmet demand</strong> row. Use <code>COUNTIFS</code> to count the products with a shortage for each order.</li>
   </ol>
+  <h3>Descriptive Statistics</h3>
+  <p>Below the demand comparisons on <strong>Summary</strong>, show the <strong>Lean order</strong> and <strong>Bulk order</strong> side by side. For each order, use one value per product. Use its unmet units in the normal-demand scenario. Include products with zero unmet units. Report the results in units.</p>
+  <p>For each option, calculate these four statistics and put each on its own row.</p>
+  <ul>
+    <li><strong>Mean.</strong> Find the average of the values.</li>
+    <li><strong>Median.</strong> Order the values and find the middle one. If there are two middle values, average them.</li>
+    <li><strong>Mode.</strong> Find the value that appears most often. If every value occurs once, enter <strong>No mode</strong>. If multiple values tie for most frequent, list all of them.</li>
+    <li><strong>Standard deviation.</strong> Measure how spread out the values are. Use the population version because you are using all the modeled values for the option.</li>
+  </ul>
+  <p>Below the table, compare the two orders using one statistic. Cite both values and explain what the difference tells you about the risk of running short of stock.</p>
 </section>
 
 <section aria-labelledby="pivots">

@@ -33,8 +33,10 @@ def scaled(points):
     return tuple(point * SCALE for point in points)
 
 
-def render(option, decisions, sections):
+def render(option, decisions, sections, *, statistics_note=""):
+    note_height = 22 if statistics_note else 0
     height = 91 + sum(26 * bool(title) + 28 * len(rows) + 12 for title, rows in sections)
+    height += note_height
     image = Image.new("RGB", scaled((WIDTH, height)), "white")
     draw = ImageDraw.Draw(image)
 
@@ -50,9 +52,13 @@ def render(option, decisions, sections):
 
     for title, rows in sections:
         if title:
-            draw.rectangle(scaled((LEFT, y, RIGHT, y + 26)), fill=WASH)
+            note = statistics_note if rows == STATISTICS else ""
+            band_height = 26 + (note_height if note else 0)
+            draw.rectangle(scaled((LEFT, y, RIGHT, y + band_height)), fill=WASH)
             text(title, LEFT + 9, y + 13, 16, NAVY, True)
-            y += 26
+            if note:
+                text(note, LEFT + 9, y + 35, 14, NAVY)
+            y += band_height
         top = y
         bottom = top + 28 * len(rows)
         draw.rectangle(scaled((COLUMNS[1], top, RIGHT, bottom)), fill=BLANK)
@@ -82,8 +88,8 @@ def main():
         ("", ("Cash committed", "Budget headroom")),
         ("Normal demand", demand),
         ("Downside demand", demand),
-        ("Descriptive Statistics", STATISTICS),
-    ))
+        ("Descriptive Statistics for Normal-Demand Unmet Units", STATISTICS),
+    ), statistics_note="For each order, use one value per product. Include zero unmet units.")
     render("b", ("Pay cash", "Partial loan"), (
         ("", ("Purchase-day cash", "Monthly payment", "Total interest")),
         ("Base", cash),
